@@ -1,0 +1,26 @@
+<%- include('../partials/admin_start') %>
+<div class="pagehead">
+  <h1>Import CSV</h1>
+</div>
+
+<div class="card">
+  <h2>Bulk-load old chart data</h2>
+  <p class="muted">One line per result: <strong>market, date, open, jodi, close</strong>. Date can be <span class="mono">2026-11-26</span> or <span class="mono">26-11-2026</span>. Use <span class="mono">*,*,*</span> for holidays. Unknown markets are created automatically with empty timings — you can edit them later in Markets.</p>
+  <pre class="sample">GOLDAN MORNING,26-11-2026,128,53,127
+TAJ NIGHT,26-11-2026,340,78,459
+TAJ NIGHT,25-11-2026,*,*,*</pre>
+  <form method="post" action="/admin/import" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div>
+      <label for="csvfile">Load from a file (.csv / .txt)</label>
+      <input id="csvfile" type="file" accept=".csv,.txt,text/csv,text/plain">
+    </div>
+    <div>
+      <label for="csvtext">Or paste the data here</label>
+      <textarea id="csvtext" name="csv" placeholder="market,date,open,jodi,close" required></textarea>
+    </div>
+    <div><button class="btn" type="submit">Import data</button></div>
+    <p class="muted small">Importing an existing market + date again updates that entry — safe to re-run.</p>
+  </form>
+</div>
+<%- include('../partials/admin_end') %>

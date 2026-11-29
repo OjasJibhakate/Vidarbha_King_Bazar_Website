@@ -1,0 +1,32 @@
+<%- include('../partials/admin_start') %>
+<div class="pagehead">
+  <h1><%= market.id ? 'Edit market' : 'Add market' %></h1>
+  <a class="btn secondary" href="/admin/markets">Back to markets</a>
+</div>
+
+<% if (errors && errors.length) { %>
+<div class="flash err"><% errors.forEach(function(e){ %><div><%= e %></div><% }) %></div>
+<% } %>
+
+<div class="card">
+  <form method="post" action="/admin/markets/save" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="id" value="<%= market.id %>">
+    <div class="grid2">
+      <div><label for="name">Market name</label><input id="name" type="text" name="name" value="<%= market.name %>" maxlength="60" required></div>
+      <div><label for="slug">URL slug (leave blank to auto-generate)</label><input id="slug" type="text" name="slug" value="<%= market.slug %>" maxlength="60" placeholder="goldan-morning"></div>
+    </div>
+    <div class="grid2">
+      <div><label for="open_time">Open time (e.g. 11:35 AM)</label><input id="open_time" type="text" name="open_time" value="<%= market.open_time %>" maxlength="20"></div>
+      <div><label for="close_time">Close time (e.g. 12:35 PM)</label><input id="close_time" type="text" name="close_time" value="<%= market.close_time %>" maxlength="20"></div>
+    </div>
+    <div class="grid2">
+      <div><label for="badge">Badge (optional, max 14 characters)</label><input id="badge" type="text" name="badge" value="<%= market.badge || '' %>" maxlength="14" placeholder="NEW"><p class="muted small">Shown next to the market name on the site so players can spot a new game. Leave blank for none — new markets get "NEW" automatically.</p></div>
+      <div><label for="sort_order">Display order (smaller number shows first)</label><input id="sort_order" type="number" name="sort_order" value="<%= market.sort_order %>" step="1"></div>
+    </div>
+    <label class="check"><input type="checkbox" name="featured" value="1" <%= market.featured ? 'checked' : '' %>> Featured (yellow highlight on homepage)</label>
+    <label class="check"><input type="checkbox" name="active" value="1" <%= market.active ? 'checked' : '' %>> Visible on website</label>
+    <div><button class="btn" type="submit">Save market</button></div>
+  </form>
+</div>
+<%- include('../partials/admin_end') %>

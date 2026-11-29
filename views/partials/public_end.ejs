@@ -1,0 +1,29 @@
+  </main>
+  <footer class="foot">
+    <% if (site.seo_keywords) { %>
+    <div class="seobox"><%= site.seo_keywords %></div>
+    <% } %>
+    <% if (site.disclaimer_text) { %>
+    <div class="disclaimerbox">
+      <div class="dhead">:- DISCLAIMER :-</div>
+      <p><%= site.disclaimer_text %></p>
+    </div>
+    <% } %>
+    <p class="footcopy">© <%= currentYear %> <%= site.site_name %> · Daily matka panel &amp; jodi charts</p>
+    <p class="footlinks">
+      <a href="/">Home</a> ·
+      <a href="/about">About us</a> ·
+      <a href="/contact">Contact us</a> ·
+      <a href="/privacy-policy">Privacy &amp; policy</a> ·
+      <a href="/terms-and-conditions">Term &amp; Conditions</a>
+    </p>
+    <p class="footlinks"><a href="/admin">Admin</a></p>
+  </footer>
+</div>
+<div class="floaters">
+  <% if (currentPath !== '/') { %><a class="floatbtn home" href="/">HOME</a><% } %>
+  <a class="floatbtn purple" href="<%= currentPath %>">REFRESH</a>
+  <% if (site.whatsapp_url) { %><a class="floatbtn green" href="<%= site.whatsapp_url %>" target="_blank" rel="noopener">WhatsApp</a><% } %>
+</div>
+</body>
+</html>

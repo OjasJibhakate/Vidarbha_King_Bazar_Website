@@ -1,0 +1,37 @@
+<%- include('partials/public_start') %>
+<div class="chart-head">
+  <a class="btn-bottom" href="#chartbottom">Go to Bottom</a>
+</div>
+<div class="tablewrap" id="charttop">
+<table class="chart jodi-table">
+  <thead>
+    <tr class="chart-title"><th colspan="7"><%= market.name %> Jodi Chart</th></tr>
+    <tr class="days"><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+  </thead>
+  <tbody>
+    <% if (!weeks.length) { %>
+    <tr><td colspan="7" class="empty">No results recorded yet.</td></tr>
+    <% } %>
+    <% weeks.forEach(function(w){ %>
+    <tr>
+      <% w.days.forEach(function(d){ %>
+      <td>
+        <% if (!d) { %><span class="empty">·</span>
+        <% } else if (d.is_holiday) { %><span class="holi">*</span>
+        <% } else { %><span class="<%= d.jodiRed ? 'jodinum2' : 'jodiblack' %>"><%= d.jodi %></span>
+        <% } %>
+      </td>
+      <% }) %>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+</div>
+<div class="switchlinks"><a href="/panel/<%= market.slug %>">View <%= market.name %> Panel Chart →</a></div>
+<div class="chartnote">
+  <h2><%= market.name %> jodi chart record</h2>
+  <p>This page lists the complete <strong><%= market.name %> jodi chart</strong> — the two-digit jodi for every recorded day, arranged in weekly rows running Monday to Sunday. The record starts at <%= fmtShort(range.first_date || '') %> and the latest week appears at the bottom of the table. <%= range.total %> daily results are recorded, and a holiday is marked <span class="mono">*</span>.</p>
+  <p>Each jodi is the middle number of that day's full result, so it matches the <a href="/panel/<%= market.slug %>"><%= market.name %> panel chart</a> exactly. Updated every day after the result is declared.</p>
+</div>
+<div class="bottomlink" id="chartbottom"><a href="#charttop">Go to Top</a></div>
+<%- include('partials/public_end') %>

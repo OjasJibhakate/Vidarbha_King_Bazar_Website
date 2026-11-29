@@ -1,0 +1,56 @@
+<%- include('../partials/admin_start') %>
+<div class="pagehead">
+  <h1>Settings</h1>
+</div>
+
+<% if (admin.must_change_password) { %>
+<div class="flash err">You are using the initial password. Set your own password below — the panel stays locked to this page until you do.</div>
+<% } %>
+
+<div class="card">
+  <h2>Site settings</h2>
+  <form method="post" action="/admin/settings" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid2">
+      <div><label for="site_name">Website name (shown as the logo)</label><input id="site_name" type="text" name="site_name" value="<%= site.site_name %>" maxlength="40" required></div>
+      <div><label for="site_url">Live website address (SEO canonical, e.g. https://vidarbhakingbazar.in)</label><input id="site_url" type="text" name="site_url" value="<%= site.site_url %>" maxlength="120" placeholder="https://example.com"><p class="muted small">Set this once the domain is live. It makes sitemap, canonical links and structured data point to your real address.</p></div>
+    </div>
+    <div><label for="tagline">Top banner tagline</label><input id="tagline" type="text" name="tagline" value="<%= site.tagline %>" maxlength="120"></div>
+    <div><label for="whatsapp_url">WhatsApp / channel link (optional)</label><input id="whatsapp_url" type="text" name="whatsapp_url" value="<%= site.whatsapp_url %>" maxlength="200" placeholder="https://whatsapp.com/channel/..."></div>
+    <div>
+      <label for="seo_keywords">Keywords box (home page bottom — comma separated, helps Google find the site)</label>
+      <textarea id="seo_keywords" name="seo_keywords" maxlength="2000" rows="4"><%= site.seo_keywords %></textarea>
+    </div>
+    <div>
+      <label for="disclaimer_text">Disclaimer text (home page bottom)</label>
+      <textarea id="disclaimer_text" name="disclaimer_text" maxlength="4000" rows="6"><%= site.disclaimer_text %></textarea>
+    </div>
+    <div class="grid2">
+      <div><label for="welcome_text">Welcome bar text (home page)</label><input id="welcome_text" type="text" name="welcome_text" value="<%= site.welcome_text %>" maxlength="160"></div>
+      <div>
+        <label for="welcomefile">Welcome photo (small photo on home page)</label>
+        <div class="photopreview"><img id="welcome_preview" src="<%= site.welcome_image || '/img/mahadev.svg' %>" alt="Welcome photo preview"></div>
+        <input id="welcomefile" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+        <input id="welcome_image" type="hidden" name="welcome_image" value="<%= site.welcome_image %>">
+        <p class="muted small">PNG or JPG, max 600 KB. Leave as is to keep the current photo.</p>
+        <label class="check"><input type="checkbox" name="remove_welcome_image" value="1"> Remove photo (use default Mahadev image)</label>
+      </div>
+    </div>
+    <div><button class="btn" type="submit">Save settings</button></div>
+  </form>
+</div>
+
+<div class="card" id="password">
+  <h2>Account</h2>
+  <p class="muted">Signed in as <strong><%= admin.username %></strong> (<%= admin.is_super ? 'Super Admin' : 'Admin' %>). Set your own password so the site is fully yours.<% if (admin.is_super) { %> Manage other admin accounts in <a href="/admin/admins">Admins</a>.<% } %></p>
+  <form method="post" action="/admin/password" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid3">
+      <div><label for="current_password">Current password</label><input id="current_password" type="password" name="current_password" autocomplete="current-password" required></div>
+      <div><label for="new_password">New password (min 8 characters)</label><input id="new_password" type="password" name="new_password" autocomplete="new-password" required></div>
+      <div><label for="confirm_password">Confirm new password</label><input id="confirm_password" type="password" name="confirm_password" autocomplete="new-password" required></div>
+    </div>
+    <div><button class="btn" type="submit">Change password</button></div>
+  </form>
+</div>
+<%- include('../partials/admin_end') %>

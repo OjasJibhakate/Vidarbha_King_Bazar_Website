@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Admin · <%= site.site_name %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><%= site.site_name %><span>ADMIN PANEL</span></div>
+    <nav>
+      <a href="/admin" class="<%= active === 'dashboard' ? 'on' : '' %>">Dashboard</a>
+      <a href="/admin/results" class="<%= active === 'results' ? 'on' : '' %>">Results</a>
+      <a href="/admin/markets" class="<%= active === 'markets' ? 'on' : '' %>">Markets</a>
+      <a href="/admin/import" class="<%= active === 'import' ? 'on' : '' %>">Import CSV</a>
+      <% if (admin && admin.is_super) { %>
+      <a href="/admin/admins" class="<%= active === 'admins' ? 'on' : '' %>">Admins</a>
+      <% } %>
+      <a href="/admin/settings" class="<%= active === 'settings' ? 'on' : '' %>">Settings</a>
+    </nav>
+    <div class="sidefoot">
+      <span class="sideuser"><%= admin ? admin.username : '' %><%= admin && admin.is_super ? ' · SUPER' : '' %></span>
+      <a href="/" target="_blank" rel="noopener">View site ↗</a>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button type="submit" class="linklike">Log out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="content">
+    <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>

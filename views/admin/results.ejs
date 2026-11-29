@@ -1,0 +1,67 @@
+<%- include('../partials/admin_start') %>
+<div class="pagehead">
+  <h1>Results</h1>
+  <a class="btn" href="/admin/results/new">Add result</a>
+</div>
+
+<div class="card">
+  <form method="get" action="/admin/results" class="filters">
+    <div>
+      <label for="fmarket">Market</label>
+      <select id="fmarket" name="market">
+        <option value="">All markets</option>
+        <% markets.forEach(function(m){ %><option value="<%= m.id %>" <%= m.id === marketId ? 'selected' : '' %>><%= m.name %></option><% }) %>
+      </select>
+    </div>
+    <div>
+      <label for="fmonth">Month</label>
+      <input id="fmonth" type="month" name="month" value="<%= month %>">
+    </div>
+    <div class="filterbtns">
+      <button class="btn" type="submit">Filter</button>
+      <a class="btn secondary" href="/admin/results">Clear</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="cardhead"><h2><%= total %> result<%= total === 1 ? '' : 's' %></h2></div>
+  <% if (!rows.length) { %>
+  <p class="muted">No results match this filter.</p>
+  <% } else { %>
+  <div class="tablewrap">
+    <table class="list">
+      <thead><tr><th>Date</th><th>Market</th><th>Open</th><th>Jodi</th><th>Close</th><th>Status</th><th>Updated (IST)</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% rows.forEach(function(r){ %>
+        <tr>
+          <td class="mono"><%= r.result_date.split('-').reverse().join('-') %></td>
+          <td><%= r.market_name %></td>
+          <td class="mono"><%= r.is_holiday ? '—' : r.open_panel %></td>
+          <td class="mono"><%= r.is_holiday ? '—' : r.jodi %></td>
+          <td class="mono"><%= r.is_holiday ? '—' : r.close_panel %></td>
+          <td><% if (r.is_holiday) { %><span class="badge warn">Holiday</span><% } else { %><span class="badge ok">Entered</span><% } %></td>
+          <td><%= r.updatedText %></td>
+          <td class="rowacts">
+            <a class="btn small secondary" href="/admin/results/<%= r.id %>/edit">Edit</a>
+            <form method="post" action="/admin/results/<%= r.id %>/delete" data-confirm="Delete this result permanently?">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <input type="hidden" name="back" value="/admin/results?market=<%= marketId %>&amp;month=<%= month %>&amp;page=<%= page %>">
+              <button class="btn small danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (pages > 1) { %>
+  <div class="pager">
+    <% if (page > 1) { %><a class="btn small secondary" href="/admin/results?market=<%= marketId %>&amp;month=<%= month %>&amp;page=<%= page - 1 %>">← Previous</a><% } %>
+    <span>Page <%= page %> of <%= pages %></span>
+    <% if (page < pages) { %><a class="btn small secondary" href="/admin/results?market=<%= marketId %>&amp;month=<%= month %>&amp;page=<%= page + 1 %>">Next →</a><% } %>
+  </div>
+  <% } %>
+  <% } %>
+</div>
+<%- include('../partials/admin_end') %>

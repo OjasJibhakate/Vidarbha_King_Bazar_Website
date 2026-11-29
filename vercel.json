@@ -1,0 +1,17 @@
+{
+  "name": "vidarbha-king-bazar",
+  "version": 1,
+  "builds": [
+    {
+      "src": "server.js",
+      "use": "@vercel/node",
+      "config": { "includeFiles": ["views/**", "public/**", "src/**"] }
+    }
+  ],
+  "routes": [
+    { "src": "/css/(.*)", "dest": "/public/css/$1" },
+    { "src": "/js/(.*)", "dest": "/public/js/$1" },
+    { "src": "/img/(.*)", "dest": "/public/img/$1" },
+    { "src": "/(.*)", "dest": "/server.js" }
+  ]
+}

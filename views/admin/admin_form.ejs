@@ -1,0 +1,24 @@
+<%- include('../partials/admin_start') %>
+<div class="pagehead">
+  <h1><%= account.id ? 'Edit admin' : 'Add admin' %></h1>
+  <a class="btn secondary" href="/admin/admins">Back to admins</a>
+</div>
+
+<% if (errors && errors.length) { %>
+<div class="flash err"><% errors.forEach(function(e){ %><div><%= e %></div><% }) %></div>
+<% } %>
+
+<div class="card">
+  <form method="post" action="/admin/admins/save" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="id" value="<%= account.id %>">
+    <div class="grid2">
+      <div><label for="username">Username (login ID)</label><input id="username" type="text" name="username" value="<%= account.username %>" maxlength="40" required></div>
+      <div><label for="password">Password <%= account.id ? '(leave blank to keep current)' : '' %></label><input id="password" type="password" name="password" autocomplete="new-password" minlength="8" <%= account.id ? '' : 'required' %>></div>
+    </div>
+    <label class="check"><input type="checkbox" name="is_super" value="1" <%= account.is_super ? 'checked' : '' %><%= account.id === admin.id ? ' disabled' : '' %>> Super admin — full access, including managing other admin accounts</label>
+    <% if (account.id === admin.id) { %><p class="muted small">You cannot remove super access from the account you are logged in with.</p><% } %>
+    <div><button class="btn" type="submit">Save admin</button></div>
+  </form>
+</div>
+<%- include('../partials/admin_end') %>

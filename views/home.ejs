@@ -1,0 +1,74 @@
+<%- include('partials/public_start') %>
+<% if (site.welcome_text || site.welcome_image) { %>
+<div class="welcome">
+  <img class="welcomeimg" src="<%= site.welcome_image || '/img/mahadev.svg' %>" alt="Mahadev" width="86" height="64" loading="eager" decoding="async" fetchpriority="high">
+  <div class="welcometext"><%= site.welcome_text %></div>
+</div>
+<% } %>
+<div class="todaybar">
+  <span><%= todayLong %></span>
+  <span class="live">● LIVE RESULT</span>
+</div>
+<ul class="market-list">
+  <% markets.forEach(function(m){ %>
+  <li class="market <%= m.featured ? 'featured' : '' %>">
+    <a class="pill" href="/jodi/<%= m.slug %>">Jodi</a>
+    <div class="minfo">
+      <a class="mname" href="/panel/<%= m.slug %>"><%= m.name %></a>
+      <% if (m.badge) { %><span class="mtag"><%= m.badge %></span><% } %>
+      <% if (m.todayStatus === 'holiday') { %>
+        <div class="mresult holiday">Market Closed</div>
+      <% } else if (m.todayStatus === 'complete') { %>
+        <div class="mresult"><%= m.todayDisplay %></div>
+      <% } else if (m.todayStatus === 'awaiting-jodi') { %>
+        <div class="mresult soon"><%= m.today.open_panel %>-<span class="hiddenjodi">??</span>-<%= m.today.close_panel %></div>
+        <div class="mstatus comingsoon">● Result coming soon — jodi will be revealed shortly</div>
+      <% } else if (m.todayStatus === 'open-only') { %>
+        <div class="mresult"><%= m.todayDisplay %></div>
+        <div class="mstatus">Open panel out · wait for close panel and jodi</div>
+      <% } else if (m.latest) { %>
+        <div class="mresult last"><%= m.latestDisplay %></div>
+        <div class="mstatus"><%= m.latest.result_date.split('-').reverse().join('-') %> · today's result awaited</div>
+      <% } else { %>
+        <div class="mresult waiting">Result awaited</div>
+      <% } %>
+      <% if (m.open_time || m.close_time) { %>
+        <div class="mtime">(<%= m.open_time %> – <%= m.close_time %>)</div>
+      <% } %>
+    </div>
+    <a class="pill" href="/panel/<%= m.slug %>">Panel</a>
+  </li>
+  <% }) %>
+</ul>
+<% if (!markets.length) { %>
+<div class="emptybox">
+  <h2>No markets yet</h2>
+  <p>Add markets from the admin panel to start publishing results.</p>
+</div>
+<% } %>
+<% if (latestRows && latestRows.length) { %>
+<div class="latest-list">
+  <% latestRows.forEach(function(r){ %>
+  <div class="market featured latest-row">
+    <a class="pill" href="/jodi/<%= r.market_slug %>">Jodi</a>
+    <div class="minfo">
+      <div class="mname"><%= r.result_date.split('-').reverse().join('-') %></div>
+      <div class="mresult"><%= r.open_panel %>-<%= r.jodi %>-<%= r.close_panel %></div>
+    </div>
+    <a class="pill" href="/panel/<%= r.market_slug %>">Panel</a>
+  </div>
+  <% }) %>
+</div>
+<% } %>
+<% if (faq && faq.length) { %>
+<div class="faqbox">
+  <h2>Frequently asked questions</h2>
+  <% faq.forEach(function(item){ %>
+  <div class="faqitem">
+    <h3><%= item.q %></h3>
+    <p><%= item.a %></p>
+  </div>
+  <% }) %>
+</div>
+<% } %>
+<%- include('partials/public_end') %>

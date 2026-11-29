@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<%- include('head') %>
+</head>
+<body>
+<div class="frame">
+  <header class="brand">
+    <div class="logowrap">
+      <span class="deco" aria-hidden="true">◆</span>
+      <a class="logo" href="/"><%= site.site_name %></a>
+      <span class="deco" aria-hidden="true">◆</span>
+    </div>
+    <% if (site.tagline) { %><div class="tagline"><%= site.tagline %></div><% } %>
+  </header>
+  <main class="wrap">

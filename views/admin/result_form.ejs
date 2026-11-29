@@ -1,0 +1,42 @@
+<%- include('../partials/admin_start') %>
+<div class="pagehead">
+  <h1><%= result.id ? 'Edit result' : 'Add result' %></h1>
+  <a class="btn secondary" href="/admin/results">Back to results</a>
+</div>
+
+<% if (errors && errors.length) { %>
+<div class="flash err"><% errors.forEach(function(e){ %><div><%= e %></div><% }) %></div>
+<% } %>
+
+<div class="card">
+  <p class="muted">Enter the open and close panels first — the jodi can stay empty until the result is declared. Use <strong>Auto jodi</strong> to fill it from the panel digit sums.</p>
+  <form method="post" action="/admin/results/save" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="id" value="<%= result.id %>">
+    <input type="hidden" name="redirect" value="results">
+    <div class="grid2">
+      <div>
+        <label for="market_id">Market</label>
+        <select id="market_id" name="market_id" required>
+          <% markets.forEach(function(m){ %><option value="<%= m.id %>" <%= m.id === result.market_id ? 'selected' : '' %>><%= m.name %></option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label for="result_date">Date</label>
+        <input id="result_date" type="date" name="result_date" value="<%= result.result_date %>" required>
+      </div>
+    </div>
+    <div class="grid3">
+      <div><label for="open_panel">Open panel (3 digits)</label><input id="open_panel" name="open_panel" maxlength="3" inputmode="numeric" value="<%= result.open_panel %>" autocomplete="off"></div>
+      <div><label for="jodi">Jodi (2 digits, optional)</label><input id="jodi" name="jodi" maxlength="2" inputmode="numeric" value="<%= result.jodi %>" autocomplete="off"></div>
+      <div><label for="close_panel">Close panel (3 digits)</label><input id="close_panel" name="close_panel" maxlength="3" inputmode="numeric" value="<%= result.close_panel %>" autocomplete="off"></div>
+    </div>
+    <div class="grid3">
+      <label class="check"><input type="checkbox" id="auto_jodi" name="auto_jodi" value="1"> Auto jodi from panels</label>
+      <label class="check"><input type="checkbox" name="is_holiday" value="1" <%= result.is_holiday ? 'checked' : '' %>> Market closed / holiday</label>
+      <div></div>
+    </div>
+    <div><button class="btn" type="submit">Save result</button></div>
+  </form>
+</div>
+<%- include('../partials/admin_end') %>

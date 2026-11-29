@@ -1,0 +1,33 @@
+<%- include('../partials/admin_start') %>
+<div class="pagehead">
+  <h1>Admin Accounts</h1>
+  <a class="btn" href="/admin/admins/new">Add admin</a>
+</div>
+
+<div class="card">
+  <p class="muted">Only the super admin can see and change these accounts. A normal admin can change their own password in Settings but has no access to this page.</p>
+  <div class="tablewrap">
+    <table class="list">
+      <thead><tr><th>Username</th><th>Role</th><th>Password</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% admins.forEach(function(a){ %>
+        <tr>
+          <td><strong><%= a.username %></strong> <% if (a.id === admin.id) { %><span class="badge">You</span><% } %></td>
+          <td><% if (a.is_super) { %><span class="badge">Super Admin</span><% } else { %><span class="badge warn">Admin</span><% } %></td>
+          <td><% if (a.must_change_password) { %><span class="badge warn">Initial password</span><% } else { %><span class="badge ok">Set</span><% } %></td>
+          <td class="rowacts">
+            <a class="btn small secondary" href="/admin/admins/<%= a.id %>/edit">Edit</a>
+            <% if (a.id !== admin.id) { %>
+            <form method="post" action="/admin/admins/<%= a.id %>/delete" data-confirm="Delete admin <%= a.username %>?">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn small danger" type="submit">Delete</button>
+            </form>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/admin_end') %>

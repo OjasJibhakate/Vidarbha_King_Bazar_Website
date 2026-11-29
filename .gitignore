@@ -1,0 +1,17 @@
+node_modules/
+data/
+*.log
+
+# Local env files (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Netlify build artifacts
+.netlify/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

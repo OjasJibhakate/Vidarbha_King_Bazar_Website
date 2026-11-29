@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title><%= title %> · <%= site.site_name %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin">
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand"><%= site.site_name %><span>ADMIN</span></div>
+    <p class="muted">Sign in to update daily results and charts.</p>
+    <% if (error) { %><div class="flash err"><%= error %></div><% } %>
+    <form method="post" action="/admin/login" class="stack">
+      <div>
+        <label for="username">Username</label>
+        <input id="username" type="text" name="username" autocomplete="username" required autofocus>
+      </div>
+      <div>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+      </div>
+      <div><button class="btn full" type="submit">Sign in</button></div>
+    </form>
+    <p class="login-foot"><a href="/">← Back to website</a></p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<%- include('../partials/admin_start') %>
+<div class="pagehead">
+  <h1>Markets</h1>
+  <a class="btn" href="/admin/markets/new">Add market</a>
+</div>
+
+<div class="card">
+  <% if (!markets.length) { %>
+  <p class="muted">No markets yet. Add your first market to start.</p>
+  <% } else { %>
+  <div class="tablewrap">
+    <table class="list">
+      <thead><tr><th>#</th><th>Market</th><th>Panel URL</th><th>Time (IST)</th><th>Results</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% markets.forEach(function(m){ %>
+        <tr>
+          <td><%= m.sort_order %></td>
+          <td><strong><%= m.name %></strong> <% if (m.featured) { %><span class="badge">Featured</span><% } %></td>
+          <td class="mono">/panel/<%= m.slug %></td>
+          <td><%= m.open_time %> – <%= m.close_time %></td>
+          <td><%= m.result_count %></td>
+          <td><% if (m.active) { %><span class="badge ok">Active</span><% } else { %><span class="badge warn">Hidden</span><% } %></td>
+          <td class="rowacts">
+            <a class="btn small secondary" href="/admin/markets/<%= m.id %>/edit">Edit</a>
+            <form method="post" action="/admin/markets/<%= m.id %>/delete" data-confirm="Delete <%= m.name %> and ALL its results? This cannot be undone.">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn small danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/admin_end') %>

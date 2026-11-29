@@ -1,0 +1,77 @@
+<%- include('../partials/admin_start') %>
+<div class="pagehead">
+  <h1>Today's results</h1>
+  <span class="badge"><%= todayLong %></span>
+</div>
+
+<div class="flowguide">
+  <div class="flowstep">
+    <span class="flownum">1</span>
+    <div>
+      <strong>Around 11:30 PM — enter open + close panels</strong>
+      <p>Type the 3-digit open panel and the 3-digit close panel, leave Jodi empty, and save. The site immediately shows the result as <em>coming soon</em> with the jodi hidden.</p>
+    </div>
+  </div>
+  <div class="flowstep">
+    <span class="flownum">2</span>
+    <div>
+      <strong>At 12 AM — enter the 2-digit jodi</strong>
+      <p>Come back to the same card, type the jodi and save. The result is revealed on the website instantly. Tick <em>Auto jodi</em> to calculate it from the panel digit sums instead of typing it.</p>
+    </div>
+  </div>
+</div>
+
+<% if (!markets.length) { %>
+<div class="card"><p class="muted">No markets yet. <a href="/admin/markets/new">Add your first market</a>.</p></div>
+<% } %>
+
+<div class="marketcards">
+  <% markets.forEach(function(m){ %>
+  <form class="card marketcard <%= m.status %>" method="post" action="/admin/results/save">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="redirect" value="dashboard">
+    <input type="hidden" name="market_id" value="<%= m.id %>">
+    <input type="hidden" name="result_date" value="<%= today %>">
+    <% if (m.today) { %><input type="hidden" name="id" value="<%= m.today.id %>"><% } %>
+
+    <div class="mc-head">
+      <div>
+        <div class="mc-name"><%= m.name %><% if (m.badge) { %> <span class="badge tag"><%= m.badge %></span><% } %><% if (!m.active) { %> <span class="badge warn">Hidden</span><% } %></div>
+        <div class="mc-time"><% if (m.open_time || m.close_time) { %><%= m.open_time %> – <%= m.close_time %><% } else { %>No time set<% } %></div>
+      </div>
+      <div class="mc-status">
+        <% if (m.status === 'complete') { %><span class="badge ok">Revealed</span>
+        <% } else if (m.status === 'awaiting-jodi') { %><span class="badge warn">Waiting for jodi</span>
+        <% } else if (m.status === 'open-only') { %><span class="badge warn">Open only</span>
+        <% } else if (m.status === 'holiday') { %><span class="badge">Holiday</span>
+        <% } else { %><span class="badge">Not started</span><% } %>
+      </div>
+    </div>
+
+    <div class="mc-preview"><%= m.display || '---' %></div>
+
+    <div class="mc-inputs">
+      <div><label>Open panel</label><input name="open_panel" maxlength="3" inputmode="numeric" placeholder="149" value="<%= m.today && !m.today.is_holiday ? m.today.open_panel : '' %>" autocomplete="off"></div>
+      <div><label>Jodi <span class="mc-opt">step 2</span></label><input name="jodi" maxlength="2" inputmode="numeric" placeholder="44" value="<%= m.today && !m.today.is_holiday ? m.today.jodi : '' %>" autocomplete="off"></div>
+      <div><label>Close panel</label><input name="close_panel" maxlength="3" inputmode="numeric" placeholder="239" value="<%= m.today && !m.today.is_holiday ? m.today.close_panel : '' %>" autocomplete="off"></div>
+    </div>
+
+    <div class="mc-foot">
+      <label class="check small"><input type="checkbox" name="is_holiday" value="1" <%= m.today && m.today.is_holiday ? 'checked' : '' %>> Closed</label>
+      <label class="check small"><input type="checkbox" name="auto_jodi" value="1"> Auto jodi</label>
+      <button class="btn small" type="submit">Save</button>
+    </div>
+  </form>
+  <% }) %>
+</div>
+
+<div class="card">
+  <h2>Overview</h2>
+  <div class="stats">
+    <div class="stat"><span class="statnum"><%= totals.markets %></span><span class="statlabel">Markets</span></div>
+    <div class="stat"><span class="statnum"><%= totals.pending %></span><span class="statlabel">Pending today</span></div>
+    <div class="stat"><span class="statnum"><%= totals.results %></span><span class="statlabel">Results stored</span></div>
+  </div>
+  <p class="muted">Need to fix an older day? Use <a href="/admin/results">Results</a>. Adding a brand-new game? Create it in <a href="/admin/markets">Markets</a> — it appears on the site instantly with its badge.</p>
+</div>
+<%- include('../partials/admin_end') %>
