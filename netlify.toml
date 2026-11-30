@@ -6,10 +6,12 @@
 [build.environment]
   NODE_VERSION = "22"
   NODE_ENV = "production"
-  # Documentation files legitimately contain placeholder DSNs, the word
-  # "production" and sample passwords. Secrets scanning flags those as false
-  # positives. Real credentials are only ever in Netlify's env var store, never
-  # in tracked files, so omitting the docs keeps the scan meaningful.
+  # Secrets scanning compares the VALUE of every env var against repo files.
+  # NODE_ENV is "production", and that word legitimately appears in server.js,
+  # this file and the docs -- a false positive that fails the build.
+  # NODE_ENV is not a credential, so excluding its key costs no protection.
+  SECRETS_SCAN_OMIT_KEYS = "NODE_ENV"
+  # Docs contain placeholder DSNs and sample passwords by design.
   SECRETS_SCAN_OMIT_PATHS = "DEPLOY.md,README.md,SECURITY.md,.env.example"
 
 [functions]
