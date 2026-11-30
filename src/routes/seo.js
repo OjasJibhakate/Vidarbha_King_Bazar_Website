@@ -122,7 +122,7 @@ router.get('/sitemap.xml', async (req, res, next) => {
  try {
   const markets = await db.prepare(Q.markets).all();
   const range = await db.prepare(Q.range).get();
-  const lastmod = range.stamp ? new Date(range.stamp).toISOString() : new Date().toISOString();
+  const lastmod = u.toIso(range.stamp) || new Date().toISOString();
   const entries = buildUrlEntries(req, res.locals.site, markets, lastmod);
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',

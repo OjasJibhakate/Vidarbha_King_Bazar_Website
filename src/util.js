@@ -42,6 +42,22 @@ function fmtShort(dateStr) {
   return `${d}-${m}-${y}`;
 }
 
+/**
+ * Convert a stored timestamp to an ISO string, safely.
+ *
+ * Timestamps are BIGINT columns. SQLite hands back a number, but the `pg`
+ * driver returns BIGINT as a *string*, and `new Date("1796080809734")` is an
+ * invalid date -- .toISOString() then throws a RangeError. Coercing to a number
+ * first makes both engines behave the same.
+ */
+function toIso(ts) {
+  if (ts === null || ts === undefined || ts === '') return undefined;
+  const ms = Number(ts);
+  if (!Number.isFinite(ms)) return undefined;
+  const d = new Date(ms);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
 function isDate(dateStr) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) return false;
   const d = new Date(dateStr + 'T00:00:00Z');
@@ -135,7 +151,7 @@ function fmtResult(r) {
 }
 
 module.exports = {
-  hashPassword, verifyPassword, randomToken, todayIST, longDateIST, fmtDateTimeIST, fmtShort,
+  hashPassword, verifyPassword, randomToken, todayIST, longDateIST, fmtDateTimeIST, fmtShort, toIso,
   isDate, parseFlexibleDate, weekdayMon0, addDays, mondayOf, buildWeeks, slugify,
   isPanel, isJodi, jodiFromPanels, isComplete, resultStatus, fmtResult, MONTHS
 };

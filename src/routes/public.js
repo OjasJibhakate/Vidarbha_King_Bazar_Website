@@ -132,7 +132,7 @@ router.get('/', async (req, res, next) => {
     pageTitle: `${site.site_name} — Satta Matka Panel Chart & Jodi Chart Record`,
     siteDescription: `${site.site_name} publishes the daily Satta Matka panel chart and jodi chart record, with today's open-jodi-close result updated live.`,
     description: `${lead} Full panel chart and jodi chart history since ${u.fmtShort(range.first_date || today)}, updated every day. Check any past date instantly.`,
-    dateModified: range.stamp ? new Date(range.stamp).toISOString() : undefined,
+    dateModified: u.toIso(range.stamp),
     keywords: site.seo_keywords,
     faq,
     dataset: {
@@ -140,7 +140,7 @@ router.get('/', async (req, res, next) => {
       description: `Daily open panel, jodi and close panel results for ${site.site_name} markets.`,
       temporalCoverage: range.first_date && range.last_date ? `${range.first_date}/${range.last_date}` : undefined,
       keywords: ['satta matka result', 'panel chart', 'jodi chart', 'matka record'],
-      dateModified: range.stamp ? new Date(range.stamp).toISOString() : undefined
+      dateModified: u.toIso(range.stamp)
     }
   });
 
@@ -175,7 +175,7 @@ router.get('/panel/:slug', async (req, res, next) => {
     pageTitle: `${market.name} Panel Chart — Open Panna, Jodi & Close Panna`,
     siteDescription: `${site.site_name} panel chart record.`,
     description: `Complete ${market.name} panel chart: the open panna, jodi and close panna for every day from ${u.fmtShort(range.first_date || u.todayIST())} to ${u.fmtShort(range.last_date || u.todayIST())}, arranged in weekly Monday-to-Saturday rows. ${range.total} results recorded.`,
-    dateModified: results.length ? new Date(results[results.length - 1].updated_at).toISOString() : undefined,
+    dateModified: u.toIso(results.length ? results[results.length - 1].updated_at : undefined),
     breadcrumb: [
       { name: 'Home', url: seo.absoluteUrl(req, site, '/') },
       { name: `${market.name} Panel Chart`, url: seo.absoluteUrl(req, site, path) }
@@ -185,7 +185,7 @@ router.get('/panel/:slug', async (req, res, next) => {
       description: `Weekly panel chart for ${market.name} with open panna, jodi and close panna for every recorded day.`,
       temporalCoverage: range.first_date && range.last_date ? `${range.first_date}/${range.last_date}` : undefined,
       keywords: [`${market.name} panel chart`, `${market.name} result`, 'satta matka panel chart'],
-      dateModified: results.length ? new Date(results[results.length - 1].updated_at).toISOString() : undefined
+      dateModified: u.toIso(results.length ? results[results.length - 1].updated_at : undefined)
     }
   });
 
@@ -219,7 +219,7 @@ router.get('/jodi/:slug', async (req, res, next) => {
     pageTitle: `${market.name} Jodi Chart — Daily Jodi Record`,
     siteDescription: `${site.site_name} jodi chart record.`,
     description: `Complete ${market.name} jodi chart: the two-digit jodi for every day from ${u.fmtShort(range.first_date || u.todayIST())} to ${u.fmtShort(range.last_date || u.todayIST())}, arranged in weekly Monday-to-Sunday rows. ${range.total} results recorded.`,
-    dateModified: results.length ? new Date(results[results.length - 1].updated_at).toISOString() : undefined,
+    dateModified: u.toIso(results.length ? results[results.length - 1].updated_at : undefined),
     breadcrumb: [
       { name: 'Home', url: seo.absoluteUrl(req, site, '/') },
       { name: `${market.name} Jodi Chart`, url: seo.absoluteUrl(req, site, path) }
@@ -229,7 +229,7 @@ router.get('/jodi/:slug', async (req, res, next) => {
       description: `Weekly jodi chart for ${market.name} with the daily two-digit jodi for every recorded day.`,
       temporalCoverage: range.first_date && range.last_date ? `${range.first_date}/${range.last_date}` : undefined,
       keywords: [`${market.name} jodi chart`, `${market.name} jodi`, 'satta matka jodi chart'],
-      dateModified: results.length ? new Date(results[results.length - 1].updated_at).toISOString() : undefined
+      dateModified: u.toIso(results.length ? results[results.length - 1].updated_at : undefined)
     }
   });
 
