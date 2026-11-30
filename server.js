@@ -1,4 +1,6 @@
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
 const express = require('express');
 const compression = require('compression');
 const { initDb, getDb, getEngine } = require('./src/database');
@@ -16,8 +18,45 @@ async function createApp() {
   const adminRoutes = require('./src/routes/admin');
 
   const instance = express();
+
+  // Express resolves a view engine with a dynamic require(engineName), which a
+  // bundler cannot follow -- esbuild leaves it out, so rendering fails at runtime
+  // on a serverless host with "Cannot find module 'ejs'". Registering the engine
+  // function directly makes the dependency a normal, bundleable import.
+  instance.engine('ejs', require('ejs').__express);
   instance.set('view engine', 'ejs');
-  instance.set('views', path.join(__dirname, 'views'));
+
+  // Templates are embedded into the bundle by scripts/embed_views.js and written
+  // to a temp directory at cold start. Rendering therefore never depends on where
+  // a serverless host happens to place the views/ folder next to the bundle.
+  let viewsDir;
+  try {
+    const embedded = require('./src/views-embedded');
+    viewsDir = path.join(os.tmpdir(), 'vkb-views-' + process.pid);
+    for (const [rel, content] of Object.entries(embedded)) {
+      const target = path.join(viewsDir, rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, content, 'utf8');
+    }
+    console.log('[views] materialised', Object.keys(embedded).length, 'templates at', viewsDir);
+  } catch (err) {
+    // Fall back to the on-disk folder for plain local runs.
+    const candidates = [
+      path.join(__dirname, 'views'),
+      path.join(__dirname, '..', 'views'),
+      path.join(process.cwd(), 'views')
+    ];
+    viewsDir = candidates.find((p) => {
+      try {
+        return fs.existsSync(path.join(p, 'home.ejs'));
+      } catch {
+        return false;
+      }
+    }) || candidates[0];
+    console.log('[views] embedded templates unavailable (' + err.message + '), using', viewsDir);
+  }
+  instance.set('views', viewsDir);
+
   instance.disable('x-powered-by');
   instance.set('etag', 'strong');
   if (process.env.TRUST_PROXY === '1') instance.set('trust proxy', 1);
@@ -81,7 +120,12 @@ async function createApp() {
     if (res.headersSent) return next(err);
     if (status === 413) return res.status(413).send('Request too large.');
     if (status >= 400 && status < 500) return res.status(status).send('Bad request.');
-    res.status(500).send('Something went wrong on the server.');
+    // DIAGNOSTIC: expose the real error so a serverless 500 is debuggable.
+    // Safe to show the message only; no stack trace or internals.
+    const detail = process.env.SHOW_ERROR_DETAIL === '1'
+      ? 'Something went wrong on the server.\n\n' + (err && err.message ? err.message : String(err))
+      : 'Something went wrong on the server.';
+    res.status(500).type('text/plain').send(detail);
   });
 
   instance.locals.invalidateSettings = invalidateSettings;

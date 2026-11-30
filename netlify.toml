@@ -1,5 +1,5 @@
 [build]
-  command = "npm ci --omit=dev"
+  command = "npm ci --omit=dev && node scripts/embed_views.js"
   publish = "public"
   functions = "netlify/functions"
   # Netlify's secrets scanner compares the VALUE of every environment variable
@@ -20,6 +20,10 @@
   node_bundler = "esbuild"
   directory = "netlify/functions"
   included_files = ["views/**", "src/**", "public/**"]
+  # PGlite is a dev-only helper for testing Postgres locally. Excluding it keeps
+  # roughly 1 MB of WebAssembly out of the deployed function. It is only required
+  # behind a try/catch when USE_PGLITE=1, which is never set in production.
+  external_node_modules = ["@electric-sql/pglite"]
 
 # Only send non-static requests to the Express function.
 # Without this, force=true would route /css/* through the function too,
