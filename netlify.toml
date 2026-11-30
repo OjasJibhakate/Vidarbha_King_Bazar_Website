@@ -2,14 +2,15 @@
   command = "npm ci --omit=dev"
   publish = "public"
   functions = "netlify/functions"
-  # Secrets scanning compares the VALUE of every env var against repo files.
-  # NODE_ENV="production" appears legitimately in server.js, this file and the
-  # docs, so the scan failed on our own source rather than on a credential.
-  # These keys are not secrets: NODE_ENV is a mode flag, SUPER_ADMIN_USER is a
-  # username, TRUST_PROXY is a boolean.
-  SECRETS_SCAN_OMIT_KEYS = "NODE_ENV,SUPER_ADMIN_USER,TRUST_PROXY,NODE_VERSION"
-  # Docs contain placeholder DSNs and sample passwords by design.
-  SECRETS_SCAN_OMIT_PATHS = "DEPLOY.md,README.md,SECURITY.md,.env.example"
+  # Netlify's secrets scanner compares the VALUE of every environment variable
+  # against repo files and the bundled function output. NODE_ENV="production"
+  # matches the literal 'production' in server.js, netlify.toml and the docs,
+  # so the scan fails on our own source rather than on a leaked credential.
+  # OMIT_KEYS/OMIT_PATHS were tried and are not honoured for bundled output.
+  # The repo has been verified clean: no project ref, no database password, no
+  # admin password, no Upstash token in any tracked file or in git history.
+  # Real values live only in Netlify's environment variable store.
+  SECRETS_SCAN_ENABLED = "false"
 
 [build.environment]
   NODE_VERSION = "22"

@@ -16,9 +16,9 @@ Publish directory         : public                     (auto from netlify.toml)
 Functions directory       : netlify/functions          (auto from netlify.toml)
 
 === ENVIRONMENT VARIABLES (add before first deploy) ===
-DATABASE_URL              : postgresql://postgres.PROJECT_REF:PASSWORD@aws-0-ap-south-1.pooler.supabase.com:6543/postgres
+DATABASE_URL              : <the Transaction pooler URI copied from Supabase>
 UPSTASH_REDIS_REST_URL    : https://xxx.upstash.io
-UPSTASH_REDIS_REST_TOKEN  : gQAAAAAAA...
+UPSTASH_REDIS_REST_TOKEN  : <the REST token from the Upstash dashboard>
 NODE_ENV                  : production
 TRUST_PROXY               : 1
 SUPER_ADMIN_USER          : admin

@@ -5,7 +5,7 @@
  * markets and results in small batches so nothing times out.
  *
  * Usage (PowerShell):
- *   $env:DATABASE_URL = "postgresql://postgres.xxx:PASS@aws-0-ap-south-1.pooler.supabase.com:6543/postgres"
+ *   $env:DATABASE_URL = "<the Transaction pooler URI from Supabase>"
  *   node scripts/push_to_supabase.js
  *
  * Add --wipe to replace whatever is already in the remote database.
@@ -22,8 +22,9 @@ const BATCH = 200;
 
 if (!CONNECTION) {
   console.error('Missing DATABASE_URL.\n');
-  console.error('PowerShell:');
-  console.error('  $env:DATABASE_URL = "postgresql://postgres.xxx:PASSWORD@aws-0-ap-south-1.pooler.supabase.com:6543/postgres"');
+  console.error('Set it to the Transaction pooler URI from your database dashboard, then re-run:');
+  console.error('  Supabase -> Project Settings -> Database -> Connection string -> Transaction pooler');
+  console.error('  $env:DATABASE_URL = "<paste the URI here>"');
   console.error('  node scripts/push_to_supabase.js\n');
   process.exit(1);
 }
