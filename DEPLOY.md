@@ -17,12 +17,12 @@ Functions directory       : netlify/functions          (auto from netlify.toml)
 
 === ENVIRONMENT VARIABLES (add before first deploy) ===
 DATABASE_URL              : <the Transaction pooler URI copied from Supabase>
-UPSTASH_REDIS_REST_URL    : https://xxx.upstash.io
-UPSTASH_REDIS_REST_TOKEN  : <the REST token from the Upstash dashboard>
+UPSTASH_REDIS_REST_URL    : <REST URL from the Upstash dashboard>
+UPSTASH_REDIS_REST_TOKEN  : <REST token from the Upstash dashboard>
 NODE_ENV                  : production
 TRUST_PROXY               : 1
-SUPER_ADMIN_USER          : admin
-SUPER_ADMIN_PASSWORD      : <ignored, DB already has super admin>
+SUPER_ADMIN_USER          : <username only; ignored when a super admin already exists>
+SUPER_ADMIN_PASSWORD      : <ignored when a super admin already exists>
 
 Add all before clicking Deploy, or trigger "Clear cache and deploy site" afterwards.
 
