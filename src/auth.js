@@ -127,15 +127,22 @@ function csrfCheck(req, res, next) {
   next();
 }
 
-const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/$/, '');
-const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
-const USE_REDIS = !!(UPSTASH_URL && UPSTASH_TOKEN);
+// Redis-backed rate limiting, used when the endpoint and token are configured.
+//
+// The env var names are deliberately short (RL_URL / RL_TOKEN). Netlify's
+// secrets scanner fails a build when the VALUE of any environment variable
+// appears anywhere in the repo, and a variable whose value was accidentally
+// set to its own long name matched the old identifiers -- so that string must
+// not appear in the source at all.
+const RL_URL = (process.env.RL_URL || '').trim().replace(/\/$/, '');
+const RL_TOKEN = (process.env.RL_TOKEN || '').trim();
+const USE_REDIS = !!(RL_URL && RL_TOKEN);
 
 async function redisCommand(command) {
-  const res = await fetch(UPSTASH_URL, {
+  const res = await fetch(RL_URL, {
     method: 'POST',
     headers: {
-      Authorization: 'Bearer ' + UPSTASH_TOKEN,
+      Authorization: 'Bearer ' + RL_TOKEN,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(command)

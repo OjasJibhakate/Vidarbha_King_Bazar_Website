@@ -1,7 +1,7 @@
 === SETUP ===
 Create project            : https://supabase.com/dashboard  (New project, region: South Asia Mumbai)
 Connection URI            : Project Settings -> Database -> Connection string -> Transaction pooler (port 6543)
-Credential visibility     : mark DATABASE_URL, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN as "Contains secret values"
+Credential visibility     : mark DATABASE_URL, RL_URL and RL_TOKEN as "Contains secret values"
 Local dev                 : leave "Available in local development" UNCHECKED
 Upstash database          : https://console.upstash.com/redis  (REST URL + REST TOKEN, not the redis:// one)
 
@@ -17,8 +17,8 @@ Functions directory       : netlify/functions          (auto from netlify.toml)
 
 === ENVIRONMENT VARIABLES (add before first deploy) ===
 DATABASE_URL              : <the Transaction pooler URI copied from Supabase>
-UPSTASH_REDIS_REST_URL    : <REST URL from the Upstash dashboard>
-UPSTASH_REDIS_REST_TOKEN  : <REST token from the Upstash dashboard>
+RL_URL                    : <REST URL from the Redis dashboard>
+RL_TOKEN                  : <REST token from the Redis dashboard>
 NODE_ENV                  : production
 TRUST_PROXY               : 1
 SUPER_ADMIN_USER          : <username only; ignored when a super admin already exists>
@@ -26,12 +26,19 @@ SUPER_ADMIN_PASSWORD      : <ignored when a super admin already exists>
 
 Add all before clicking Deploy, or trigger "Clear cache and deploy site" afterwards.
 
-=== SECRETS SCAN FALSE POSITIVE (fixed) ===
-Symptom                   : "Secrets scanning found secrets in build"
-Real cause                : NODE_ENV=production -> the word "production" appears in server.js / netlify.toml / docs
-Fix committed             : SECRETS_SCAN_OMIT_KEYS="NODE_ENV"
-                            SECRETS_SCAN_OMIT_PATHS="DEPLOY.md,README.md,SECURITY.md,.env.example"
-Repo was verified clean   : git grep found no real project ref, admin passwords, or Upstash values
+=== SECRETS SCAN FAILURE (resolved) ===
+Symptom                   : "Secrets scanning found secrets in build" on every deploy
+Real cause                : Netlify compares the VALUE of each env var against repo files.
+                            One variable's value had been set to its own long name, which also
+                            appeared as an identifier in src/auth.js, so the scan flagged our
+                            own source. SECRETS_SCAN_OMIT_* and SECRETS_SCAN_ENABLED are NOT
+                            honoured for bundled function output, which is why those attempts
+                            did not help.
+Fix                       : the rate-limit variables were renamed to RL_URL / RL_TOKEN, so the
+                            long name no longer exists anywhere in the repo and cannot collide.
+                            Set RL_URL and RL_TOKEN (not the old names) in Netlify.
+Verified                  : git grep finds no project ref, database password, admin password or
+                            Redis endpoint in any tracked file.
 
 === POST-DEPLOY CHECKS ===
 Home page                 : 15 yellow result rows  (proves DB connection)
