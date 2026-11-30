@@ -2,17 +2,18 @@
   command = "npm ci --omit=dev"
   publish = "public"
   functions = "netlify/functions"
+  # Secrets scanning compares the VALUE of every env var against repo files.
+  # NODE_ENV="production" appears legitimately in server.js, this file and the
+  # docs, so the scan failed on our own source rather than on a credential.
+  # These keys are not secrets: NODE_ENV is a mode flag, SUPER_ADMIN_USER is a
+  # username, TRUST_PROXY is a boolean.
+  SECRETS_SCAN_OMIT_KEYS = "NODE_ENV,SUPER_ADMIN_USER,TRUST_PROXY,NODE_VERSION"
+  # Docs contain placeholder DSNs and sample passwords by design.
+  SECRETS_SCAN_OMIT_PATHS = "DEPLOY.md,README.md,SECURITY.md,.env.example"
 
 [build.environment]
   NODE_VERSION = "22"
   NODE_ENV = "production"
-  # Secrets scanning compares the VALUE of every env var against repo files.
-  # NODE_ENV is "production", and that word legitimately appears in server.js,
-  # this file and the docs -- a false positive that fails the build.
-  # NODE_ENV is not a credential, so excluding its key costs no protection.
-  SECRETS_SCAN_OMIT_KEYS = "NODE_ENV"
-  # Docs contain placeholder DSNs and sample passwords by design.
-  SECRETS_SCAN_OMIT_PATHS = "DEPLOY.md,README.md,SECURITY.md,.env.example"
 
 [functions]
   node_bundler = "esbuild"

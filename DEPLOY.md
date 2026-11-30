@@ -1,5 +1,5 @@
 === SETUP ===
-Create project            : https://supabase.com/dashboard/project/qfeqnucxdwdekmoalhnm
+Create project            : https://supabase.com/dashboard  (New project, region: South Asia Mumbai)
 Connection URI            : Project Settings -> Database -> Connection string -> Transaction pooler (port 6543)
 Credential visibility     : mark DATABASE_URL, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN as "Contains secret values"
 Local dev                 : leave "Available in local development" UNCHECKED
@@ -16,7 +16,7 @@ Publish directory         : public                     (auto from netlify.toml)
 Functions directory       : netlify/functions          (auto from netlify.toml)
 
 === ENVIRONMENT VARIABLES (add before first deploy) ===
-DATABASE_URL              : postgresql://postgres.qfeqnucxdwdekmoalhnm:PASSWORD@aws-0-ap-south-1.pooler.supabase.com:6543/postgres
+DATABASE_URL              : postgresql://postgres.PROJECT_REF:PASSWORD@aws-0-ap-south-1.pooler.supabase.com:6543/postgres
 UPSTASH_REDIS_REST_URL    : https://xxx.upstash.io
 UPSTASH_REDIS_REST_TOKEN  : gQAAAAAAA...
 NODE_ENV                  : production
@@ -36,14 +36,14 @@ Repo was verified clean   : git grep found no real project ref, admin passwords,
 === POST-DEPLOY CHECKS ===
 Home page                 : 15 yellow result rows  (proves DB connection)
 Panel link                : full chart, oldest week on top
-/admin                    : login with 24070521028 / 1Digambar23#  (super admin)
+/admin                    : login with the super admin credentials (see the owner, not stored here)
 Admin -> Settings         : Live website address -> https://yourdomain.in
 Search Console            : submit /sitemap.xml  (Google + Bing)
 UptimeRobot               : ping https://yourdomain.in/ every 12h so Supabase free tier never pauses
 
 === ADMIN ACCOUNTS (do NOT hand over as-is) ===
 id 1  admin        normal  must change on login  password unknown - reset via UI
-id 2  24070521028 super   active                your phone number; rotate before client handover
+id 2  (super)      super   active                owner's account; rotate before client handover
 
 === REDEPLOY (after code changes) ===
 git add .
@@ -54,7 +54,7 @@ Manual            : Deploys -> Trigger deploy -> Clear cache and deploy site
 Dashboard-only    : env var changes need "Clear cache and deploy site" - they do NOT apply to an existing deploy
 
 === ADMIN PASSWORD RESET (no redeploy needed) ===
-1. Log in as 24070521028 / 1Digambar23#
+1. Log in with the super admin account
 2. Sidebar -> Admins  (super-admin only page)
 3. Edit on the "admin" row -> type new password -> Save
 Why it persists          : stored in Supabase, and startup only INSERTs missing accounts (src/database.js:50,65-66)
