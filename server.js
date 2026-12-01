@@ -63,7 +63,14 @@ async function createApp() {
 
   const IS_PROD = String(process.env.NODE_ENV || '').trim() === 'production';
 
-  instance.use(compression({ threshold: 512, level: 6 }));
+  // Compression is skipped when running inside a serverless function: the host
+  // already compresses at its edge (Netlify emits Content-Encoding: br), and
+  // compressing here produced a corrupt body because serverless-http returns the
+  // response as text (binary: false), mangling the compressed bytes. Browsers
+  // that accept gzip or br received 0 bytes and rendered nothing.
+  if (process.env.RUN_AS_FUNCTION !== '1') {
+    instance.use(compression({ threshold: 512, level: 6 }));
+  }
   instance.use(express.urlencoded({ extended: false, limit: '256kb' }));
 
   instance.use(

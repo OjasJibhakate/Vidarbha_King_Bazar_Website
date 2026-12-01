@@ -1,5 +1,10 @@
 const serverless = require('serverless-http');
 
+// Tell the app it is running inside a function so it skips its own compression
+// middleware. Netlify compresses at the edge, and double-compressing here
+// produced a corrupt body (browsers received 0 bytes).
+process.env.RUN_AS_FUNCTION = '1';
+
 let handlerPromise = null;
 
 function getHandler() {
