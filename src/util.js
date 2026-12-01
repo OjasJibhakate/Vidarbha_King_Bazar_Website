@@ -30,11 +30,23 @@ function longDateIST() {
   }).format(new Date());
 }
 
+/**
+ * Format a stored timestamp for display in IST.
+ *
+ * Timestamps are BIGINT columns: SQLite returns a number, the pg driver returns
+ * a *string*, and Intl.DateTimeFormat.format() throws a RangeError on an invalid
+ * date. Coerce first and fall back to a dash so a bad row can never 500 a page.
+ */
 function fmtDateTimeIST(ts) {
+  if (ts === null || ts === undefined || ts === '') return '—';
+  const ms = Number(ts);
+  if (!Number.isFinite(ms) || ms <= 0) return '—';
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return '—';
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric',
     hour: '2-digit', minute: '2-digit', hour12: true
-  }).format(new Date(ts));
+  }).format(d);
 }
 
 function fmtShort(dateStr) {
