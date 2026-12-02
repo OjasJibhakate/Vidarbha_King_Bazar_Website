@@ -25,7 +25,7 @@
         <div class="mstatus comingsoon">● Result coming soon — jodi will be revealed shortly</div>
       <% } else if (m.todayStatus === 'open-only') { %>
         <div class="mresult soon"><%= m.todayDisplay %></div>
-        <div class="mstatus comingsoon">● Open panel out — close panel and 2nd jodi digit at 12 AM</div>
+        <div class="mstatus comingsoon">● Open panel out<% if (m.close_time) { %> — close panel and 2nd jodi digit at <%= m.close_time %><% } else { %> — waiting for close panel and 2nd jodi digit<% } %></div>
       <% } else if (m.latest) { %>
         <div class="mresult last"><%= m.latestDisplay %></div>
         <div class="mstatus"><%= m.latest.result_date.split('-').reverse().join('-') %> · today's result awaited</div>
@@ -49,6 +49,7 @@
   <div class="market featured latest-row">
     <a class="pill" href="/jodi/<%= r.market_slug %>">Jodi</a>
     <div class="minfo">
+      <div class="mstripname"><%= r.market_name %></div>
       <div class="mname"><%= r.result_date.split('-').reverse().join('-') %></div>
       <div class="mresult"><%= r.open_panel %>-<%= r.jodi %>-<%= r.close_panel %></div>
       <% if (r.open_time || r.close_time) { %>

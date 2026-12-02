@@ -179,6 +179,16 @@ header.brand {
   letter-spacing: 0.4px;
   margin: 0;
 }
+/* Market name above the date, so multiple markets are distinguishable. */
+.mstripname {
+  font-size: clamp(12px, 2.2vw, 15px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #1d1dc4;
+  margin-bottom: 1px;
+}
 
 .minfo { flex: 1; text-align: center; min-width: 0; }
 .mname {
