@@ -8,8 +8,10 @@
 <section class="todaybox">
   <div class="todayhead">
     <span class="todaylabel">TODAY'S RESULT</span>
-    <span class="todaydate"><%= todayLong %></span>
-    <span class="live">● LIVE RESULT</span>
+    <span class="todaymeta">
+      <span class="todaydate"><%= todayLong %></span>
+      <span class="live">● LIVE RESULT</span>
+    </span>
   </div>
   <ul class="market-list">
     <% markets.forEach(function(m){ %>
