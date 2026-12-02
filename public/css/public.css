@@ -144,7 +144,6 @@ header.brand {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
   background: #6f0019;
   border-radius: 8px;
   padding: 7px 12px;
@@ -154,6 +153,9 @@ header.brand {
   color: #ffe9a8;
   margin-bottom: 10px;
 }
+/* The date takes the free space so LIVE RESULT is pinned to the right edge. */
+.todaydate { flex: 1; text-align: center; }
+.todayhead .live { white-space: nowrap; flex-shrink: 0; }
 .todaylabel {
   background: #ffd400;
   color: #4a0010;

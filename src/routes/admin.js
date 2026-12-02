@@ -132,7 +132,7 @@ router.get('/login', (req, res) => {
 router.post('/login', async (req, res, next) => {
  try {
   const ip = req.ip || 'unknown';
-  if (!(await auth.loginAllowed(ip))) {
+  if (!(await auth.loginAllowed(ip, db))) {
     return res.status(429).render('admin/login', {
       title: 'Admin Login',
       error: 'Too many attempts. Wait 10 minutes and try again.'
@@ -144,13 +144,13 @@ router.post('/login', async (req, res, next) => {
   const ok = user && u.verifyPassword(password, user.password_hash);
   if (!ok) {
     if (!user) u.hashPassword(password);
-    await auth.noteLoginFail(ip);
+    await auth.noteLoginFail(ip, db);
     return res.status(401).render('admin/login', {
       title: 'Admin Login',
       error: 'Wrong username or password.'
     });
   }
-  await auth.resetLoginFails(ip);
+  await auth.resetLoginFails(ip, db);
   const { token } = await auth.createSessionAsync(db, user.id);
   auth.setSessionCookie(req, res, token);
   res.redirect('/admin');

@@ -151,13 +151,32 @@ async function redisCommand(command) {
   return (await res.json()).result;
 }
 
-async function loginAllowed(ip) {
+// Login throttling. Three tiers, best available first:
+//   1. Redis (RL_URL/RL_TOKEN) - shared across instances.
+//   2. The database - also shared, and needs no extra service, which is what
+//      production uses when no Redis is configured. An in-memory counter is
+//      useless on serverless because every cold start resets it, so the DB is
+//      the fallback rather than memory.
+//   3. Memory - local runs only.
+async function loginAllowed(ip, db) {
   if (USE_REDIS) {
     try {
       const count = Number(await redisCommand(['GET', 'login:fail:' + ip])) || 0;
       return count < MAX_ATTEMPTS;
     } catch {
-      return true;
+      // fall through to the database
+    }
+  }
+  if (db) {
+    try {
+      const row = await db
+        .prepare('SELECT fails, reset_at FROM login_throttle WHERE ip = ?')
+        .get(ip);
+      if (!row) return true;
+      if (Date.now() > Number(row.reset_at)) return true;
+      return Number(row.fails) < MAX_ATTEMPTS;
+    } catch {
+      // table may not exist yet; treat as allowed and let the DB path below record
     }
   }
   const a = loginAttempts.get(ip);
@@ -169,7 +188,7 @@ async function loginAllowed(ip) {
   return a.count < MAX_ATTEMPTS;
 }
 
-async function noteLoginFail(ip) {
+async function noteLoginFail(ip, db) {
   if (USE_REDIS) {
     try {
       const key = 'login:fail:' + ip;
@@ -177,7 +196,23 @@ async function noteLoginFail(ip) {
       if (Number(count) === 1) await redisCommand(['EXPIRE', key, String(Math.floor(WINDOW_MS / 1000))]);
       return;
     } catch {
+      // fall through
+    }
+  }
+  if (db) {
+    try {
+      const now = Date.now();
+      const row = await db.prepare('SELECT fails, reset_at FROM login_throttle WHERE ip = ?').get(ip);
+      if (!row || now > Number(row.reset_at)) {
+        await db
+          .prepare('INSERT INTO login_throttle (ip, fails, reset_at) VALUES (?, 1, ?) ON CONFLICT (ip) DO UPDATE SET fails = 1, reset_at = excluded.reset_at')
+          .run(ip, now + WINDOW_MS);
+      } else {
+        await db.prepare('UPDATE login_throttle SET fails = fails + 1 WHERE ip = ?').run(ip);
+      }
       return;
+    } catch {
+      // fall through
     }
   }
   const a = loginAttempts.get(ip);
@@ -188,13 +223,19 @@ async function noteLoginFail(ip) {
   }
 }
 
-async function resetLoginFails(ip) {
+async function resetLoginFails(ip, db) {
   if (USE_REDIS) {
     try {
       await redisCommand(['DEL', 'login:fail:' + ip]);
-      return;
     } catch {
-      return;
+      // ignore
+    }
+  }
+  if (db) {
+    try {
+      await db.prepare('DELETE FROM login_throttle WHERE ip = ?').run(ip);
+    } catch {
+      // ignore
     }
   }
   loginAttempts.delete(ip);
