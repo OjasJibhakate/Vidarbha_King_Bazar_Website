@@ -1,7 +1,13 @@
 const fs = require('fs');
 const path = require('path');
-const { DatabaseSync } = require('node:sqlite');
 const { hashPassword } = require('./util');
+
+// Loaded lazily: this module is bundled into the serverless function, where
+// node:sqlite is unavailable. Requiring it at the top level would crash the
+// bundle on load even when Postgres is the active engine.
+function loadSqlite() {
+  return require('node:sqlite').DatabaseSync;
+}
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'site.db');
@@ -76,6 +82,7 @@ function migrate(db) {
 function initDb() {
   if (db) return db;
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  const DatabaseSync = loadSqlite();
   db = new DatabaseSync(DB_PATH);
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA foreign_keys = ON;');

@@ -26,6 +26,25 @@ function getHandler() {
 
 exports.handler = async (event, context) => {
   context.callbackWaitsForEmptyEventLoop = false;
-  const handler = await getHandler();
+
+  // If initialisation fails (usually a missing DATABASE_URL), answer with a
+  // readable page instead of Netlify's generic "This function has crashed".
+  // The message names the actual cause, which is far easier to act on.
+  let handler;
+  try {
+    handler = await getHandler();
+  } catch (err) {
+    const message = (err && err.message) || String(err);
+    console.error('[startup]', message);
+    return {
+      statusCode: 500,
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+      body:
+        'The site could not start.\n\n' +
+        message +
+        '\n\nCheck the Netlify environment variables, then redeploy.'
+    };
+  }
+
   return handler(event, context);
 };

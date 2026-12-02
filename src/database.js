@@ -82,6 +82,7 @@ async function initDb() {
   if (adapter) return adapter;
 
   const connectionString = (process.env.DATABASE_URL || process.env.SUPABASE_DB_URL || '').trim();
+  const runningAsFunction = process.env.RUN_AS_FUNCTION === '1';
 
   if (connectionString) {
     const { connectPg } = require('./db-pg');
@@ -101,6 +102,17 @@ async function initDb() {
     await adapter.init();
     await bootstrapCommon(adapter, true);
     return adapter;
+  }
+
+  // Serverless has no writable disk and its bundle cannot load node:sqlite, so
+  // falling through would surface as a confusing "Cannot find module 'sqlite'".
+  // Fail with the actual cause instead.
+  if (runningAsFunction) {
+    throw new Error(
+      'DATABASE_URL is not set. This app runs on Postgres in production - ' +
+        'add DATABASE_URL (the Supabase transaction pooler URI, port 6543) to the ' +
+        'Netlify environment variables and redeploy.'
+    );
   }
 
   const { DatabaseSync } = require('node:sqlite');
