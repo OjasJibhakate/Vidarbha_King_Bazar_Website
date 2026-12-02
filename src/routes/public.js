@@ -22,11 +22,23 @@ const Q = {
   siteRange: 'SELECT MIN(result_date) AS first_date, MAX(result_date) AS last_date, COUNT(*) AS total, MAX(updated_at) AS stamp FROM results'
 };
 
+// Jodis that are shown in red. The owner supplies this list; every other jodi
+// stays black. Grouped by the open-digit family they belong to:
+//   1  11 66 16 61      6  66 11 16 61
+//   2  22 77 27 72      7  77 22 27 72
+//   3  33 88 38 83      8  88 33 38 83
+//   4  44 99 94 49      9  99 44 94 49
+//   5  55 00 50 05      0  00 55 50 05
+const RED_JODIS = new Set([
+  '11', '66', '16', '61',
+  '22', '77', '27', '72',
+  '33', '88', '38', '83',
+  '44', '99', '94', '49',
+  '55', '00', '50', '05'
+]);
+
 function jodiRed(result) {
-  const seed = result.result_date + '|' + result.jodi;
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
-  return Math.abs(hash) % 10 < 3;
+  return RED_JODIS.has(String(result.jodi || ''));
 }
 
 function baseContext(req, site) {
@@ -206,7 +218,7 @@ router.get('/jodi/:slug', async (req, res, next) => {
   if (!market) return res.status(404).render('404', { title: 'Market not found' });
 
   const results = await db.prepare(Q.allResults).all(market.id);
-  const weeks = u.buildWeeks(results, 7).map((week) => ({
+  const weeks = u.buildWeeks(results, 6).map((week) => ({
     ...week,
     days: week.days.map((d) => (d ? { ...d, jodiRed: jodiRed(d) } : null))
   }));
@@ -218,7 +230,7 @@ router.get('/jodi/:slug', async (req, res, next) => {
     title: `${market.name} Jodi Chart`,
     pageTitle: `${market.name} Jodi Chart — Daily Jodi Record`,
     siteDescription: `${site.site_name} jodi chart record.`,
-    description: `Complete ${market.name} jodi chart: the two-digit jodi for every day from ${u.fmtShort(range.first_date || u.todayIST())} to ${u.fmtShort(range.last_date || u.todayIST())}, arranged in weekly Monday-to-Sunday rows. ${range.total} results recorded.`,
+    description: `Complete ${market.name} jodi chart: the two-digit jodi for every day from ${u.fmtShort(range.first_date || u.todayIST())} to ${u.fmtShort(range.last_date || u.todayIST())}, arranged in weekly Monday-to-Saturday rows. ${range.total} results recorded.`,
     dateModified: u.toIso(results.length ? results[results.length - 1].updated_at : undefined),
     breadcrumb: [
       { name: 'Home', url: seo.absoluteUrl(req, site, '/') },

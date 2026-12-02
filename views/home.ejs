@@ -32,9 +32,6 @@
       <% } else { %>
         <div class="mresult waiting">Result awaited</div>
       <% } %>
-      <% if (m.open_time || m.close_time) { %>
-        <div class="mtime">(<%= m.open_time %> – <%= m.close_time %>)</div>
-      <% } %>
     </div>
     <a class="pill" href="/panel/<%= m.slug %>">Panel</a>
   </li>

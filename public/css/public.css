@@ -7,6 +7,9 @@
   --row: #ffe3c4;
   --red: #e00000;
   --ink: #111111;
+  /* Result numbers on the yellow strips: a deep maroon reads clearly against
+     bright yellow and matches the header, unlike flat red which vibrates. */
+  --result: #6b0018;
 }
 
 * { box-sizing: border-box; }
@@ -170,15 +173,16 @@ header.brand {
 }
 .mname:hover { text-decoration: underline; }
 .mresult {
-  color: var(--red);
-  font-weight: 700;
-  font-size: clamp(17px, 3vw, 23px);
+  color: var(--result);
+  font-weight: 800;
+  font-size: clamp(20px, 3.6vw, 27px);
   letter-spacing: 2px;
-  margin-top: 3px;
+  margin-top: 4px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
 }
-.mresult.holiday { color: #8a4b00; font-size: clamp(14px, 2.4vw, 17px); letter-spacing: 0.5px; }
-.mresult.waiting { color: #777; font-weight: 400; font-size: 14px; letter-spacing: 0.3px; }
-.mresult.last { color: #7a2b2b; opacity: 0.82; font-size: clamp(15px, 2.5vw, 20px); }
+.mresult.holiday { color: #8a4b00; font-size: clamp(15px, 2.6vw, 19px); letter-spacing: 0.5px; }
+.mresult.waiting { color: #777; font-weight: 400; font-size: 15px; letter-spacing: 0.3px; }
+.mresult.last { color: #7a2b2b; opacity: 0.82; font-size: clamp(17px, 2.8vw, 23px); }
 .mresult.soon { color: #b45309; }
 .mresult .hiddenjodi {
   color: #b45309;
@@ -379,7 +383,7 @@ table.chart tbody tr {
 .latest-list { display: grid; gap: 10px; margin-top: 14px; }
 .latest-row { min-height: 84px; padding: 12px; }
 .latest-row .mname { font-size: clamp(15px, 2.8vw, 20px); }
-.latest-row .mresult { font-size: clamp(15px, 2.6vw, 20px); }
+.latest-row .mresult { font-size: clamp(19px, 3.4vw, 25px); }
 
 .foot {
   border-top: 2px solid #ffd1e6;
@@ -549,7 +553,7 @@ table.chart tbody tr {
   .mtag { font-size: 9px; padding: 1px 5px; margin-left: 4px; }
   .latest-row { min-height: 68px; padding: 9px 7px; }
   .latest-row .mname { font-size: 14px; }
-  .latest-row .mresult { font-size: 15px; }
+  .latest-row .mresult { font-size: 18px; }
 
   /* charts fit the screen instead of forcing a wide scroll */
   .tablewrap { border-width: 2px; }
