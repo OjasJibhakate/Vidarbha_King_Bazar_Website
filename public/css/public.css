@@ -159,6 +159,27 @@ header.brand {
 }
 .market.featured { background: #ffff00; border-color: #e0c000; }
 
+/* The 15 date strips: one tight stacked block (date, number, timing) centred in
+   a bold yellow band, matching the reference chart's proportions. */
+.latest-row {
+  border-color: #e0c000;
+  padding: 7px 12px;
+  min-height: 0;
+}
+.latest-row .minfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+.latest-row .mname {
+  font-size: clamp(15px, 2.9vw, 20px);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  margin: 0;
+}
+
 .minfo { flex: 1; text-align: center; min-width: 0; }
 .mname {
   display: inline-block;
@@ -176,9 +197,11 @@ header.brand {
   color: var(--result);
   font-weight: 800;
   font-size: clamp(20px, 3.6vw, 27px);
-  letter-spacing: 2px;
-  margin-top: 4px;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  font-style: italic;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+  line-height: 1.15;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 .mresult.holiday { color: #8a4b00; font-size: clamp(15px, 2.6vw, 19px); letter-spacing: 0.5px; }
 .mresult.waiting { color: #777; font-weight: 400; font-size: 15px; letter-spacing: 0.3px; }
@@ -204,7 +227,17 @@ header.brand {
 @media (prefers-reduced-motion: reduce) {
   .mstatus.comingsoon { animation: none; }
 }
-.mtime { color: #222; font-size: 13px; margin-top: 3px; }
+/* The timing is part of the result block, not a footnote: bold italic navy at
+   close to the number's weight, like the reference chart. Grey small text read
+   as fine print and made the whole strip look cheap. */
+.mtime {
+  color: #1d1dc4;
+  font-size: clamp(14px, 2.5vw, 18px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.3px;
+  margin-top: 4px;
+}
 
 .mtag {
   display: inline-block;
@@ -381,9 +414,7 @@ table.chart tbody tr {
 }
 
 .latest-list { display: grid; gap: 10px; margin-top: 14px; }
-.latest-row { min-height: 84px; padding: 12px; }
-.latest-row .mname { font-size: clamp(15px, 2.8vw, 20px); }
-.latest-row .mresult { font-size: clamp(19px, 3.4vw, 25px); }
+.latest-row .mresult { font-size: clamp(20px, 3.6vw, 27px); }
 
 .foot {
   border-top: 2px solid #ffd1e6;
@@ -546,14 +577,15 @@ table.chart tbody tr {
   .market-list, .latest-list { gap: 8px; }
   .pill { min-width: 48px; padding: 7px 8px; font-size: 11.5px; border-width: 1.5px; }
   .mname { font-size: 16px; }
-  .mresult { font-size: 16px; letter-spacing: 1.2px; }
-  .mresult.last { font-size: 15px; }
+  .mresult { font-size: 17px; letter-spacing: 0.4px; }
+  .mresult.last { font-size: 16px; }
   .mstatus { font-size: 10.5px; }
-  .mtime { font-size: 11px; }
+  .mtime { font-size: 12.5px; }
   .mtag { font-size: 9px; padding: 1px 5px; margin-left: 4px; }
-  .latest-row { min-height: 68px; padding: 9px 7px; }
-  .latest-row .mname { font-size: 14px; }
-  .latest-row .mresult { font-size: 18px; }
+  .latest-row { padding: 8px 6px; }
+  .latest-row .mname { font-size: 15px; }
+  .latest-row .mresult { font-size: 19px; }
+  .latest-row .mtime { font-size: 12px; }
 
   /* charts fit the screen instead of forcing a wide scroll */
   .tablewrap { border-width: 2px; }
