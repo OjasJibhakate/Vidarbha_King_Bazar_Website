@@ -227,16 +227,17 @@ header.brand {
 @media (prefers-reduced-motion: reduce) {
   .mstatus.comingsoon { animation: none; }
 }
-/* The timing is part of the result block, not a footnote: bold italic navy at
-   close to the number's weight, like the reference chart. Grey small text read
-   as fine print and made the whole strip look cheap. */
+/* The timing is part of the result block, not a footnote. It uses a sans stack
+   because Georgia has no heavy weight -- the browser only fakes 800 on it, which
+   renders thin at these sizes. A real bold sans reads solid next to the serif
+   numbers. */
 .mtime {
-  color: #1d1dc4;
+  color: #10108c;
+  font-family: Arial, Helvetica, sans-serif;
   font-size: clamp(14px, 2.5vw, 18px);
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: 0.3px;
-  margin-top: 4px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  margin-top: 3px;
 }
 
 .mtag {
