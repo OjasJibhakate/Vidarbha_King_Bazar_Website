@@ -128,22 +128,51 @@ header.brand {
   letter-spacing: 0.3px;
 }
 
-.todaybar {
+/* Today's section is visually separated from the history below: a highlight
+   frame, a labelled header bar, and a distinctly coloured background so the live
+   result never blends into the 15-day list. */
+.todaybox {
+  border: 2px solid #ffe27a;
+  border-radius: 12px;
+  background: #fff6d8;
+  padding: 10px;
+  margin-bottom: 18px;
+  box-shadow: 0 0 0 3px rgba(255, 212, 0, 0.28);
+}
+.todayhead {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  background: #fbf3e1;
-  border: 1px solid #ddc49c;
-  border-radius: 10px;
-  padding: 9px 14px;
+  background: #6f0019;
+  border-radius: 8px;
+  padding: 7px 12px;
   font-size: 13px;
-  font-weight: 700;
-  color: #6b3b1f;
-  margin-bottom: 14px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #ffe9a8;
+  margin-bottom: 10px;
 }
-.live { color: #0a7d2e; letter-spacing: 0.5px; }
+.todaylabel {
+  background: #ffd400;
+  color: #4a0010;
+  border-radius: 5px;
+  padding: 2px 9px;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+}
+.todaybox .market-list { margin: 0; }
+.sectiontitle {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #6f0019;
+  margin: 0 0 10px;
+  padding-left: 2px;
+}
+.live { color: #8ff0a8; letter-spacing: 0.5px; }
 
 .market-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 
@@ -215,8 +244,11 @@ header.brand {
 }
 .mresult.holiday { color: #8a4b00; font-size: clamp(15px, 2.6vw, 19px); letter-spacing: 0.5px; }
 .mresult.waiting { color: #777; font-weight: 400; font-size: 15px; letter-spacing: 0.3px; }
-.mresult.last { color: #7a2b2b; opacity: 0.82; font-size: clamp(17px, 2.8vw, 23px); }
-.mresult.soon { color: #b45309; }
+/* Today's row is the live one: keep the numbers as dark as the history rows so
+   it reads as a real result, not a placeholder. Only the status line below is
+   coloured, which is enough to signal that a reveal is pending. */
+.mresult.last { color: var(--result); font-size: clamp(17px, 2.8vw, 23px); }
+.mresult.soon { color: var(--result); }
 .mresult .hiddenjodi {
   color: #b45309;
   background: #fef3c7;
@@ -585,7 +617,10 @@ table.chart tbody tr {
   .welcomeimg { width: 64px; height: 48px; }
   .welcometext { font-size: 12.5px; text-align: center; padding-right: 73px; }
 
-  .todaybar { font-size: 12px; padding: 8px 10px; margin-bottom: 10px; }
+  .todayhead { font-size: 11.5px; padding: 6px 8px; }
+  .todaylabel { font-size: 11px; padding: 2px 7px; }
+  .todaybox { padding: 8px; }
+  .sectiontitle { font-size: 14px; }
 
   .market { padding: 10px 7px; gap: 5px; min-height: 84px; border-radius: 7px; }
   .market-list, .latest-list { gap: 8px; }
