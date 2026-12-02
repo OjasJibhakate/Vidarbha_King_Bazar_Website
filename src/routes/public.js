@@ -12,7 +12,9 @@ const Q = {
   todayResult: 'SELECT * FROM results WHERE market_id = ? AND result_date = ?',
   marketBySlug: 'SELECT * FROM markets WHERE slug = ?',
   allResults: 'SELECT * FROM results WHERE market_id = ? ORDER BY result_date ASC',
-  latestRows: `SELECT r.*, m.name AS market_name, m.slug AS market_slug FROM results r
+  latestRows: `SELECT r.*, m.name AS market_name, m.slug AS market_slug,
+     m.open_time AS open_time, m.close_time AS close_time
+   FROM results r
    JOIN markets m ON m.id = r.market_id
    WHERE r.is_holiday = 0 AND m.active = 1
      AND length(r.open_panel) = 3 AND length(r.jodi) = 2 AND length(r.close_panel) = 3

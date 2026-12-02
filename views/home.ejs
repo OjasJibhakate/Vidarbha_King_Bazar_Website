@@ -51,6 +51,9 @@
     <div class="minfo">
       <div class="mname"><%= r.result_date.split('-').reverse().join('-') %></div>
       <div class="mresult"><%= r.open_panel %>-<%= r.jodi %>-<%= r.close_panel %></div>
+      <% if (r.open_time || r.close_time) { %>
+      <div class="mtime">(<%= r.open_time %> – <%= r.close_time %>)</div>
+      <% } %>
     </div>
     <a class="pill" href="/panel/<%= r.market_slug %>">Panel</a>
   </div>
