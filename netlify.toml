@@ -49,17 +49,21 @@
   status = 200
   force = true
 
+# CSS and JS must revalidate: they change with every deploy, and a week-long
+# immutable cache meant returning visitors kept a stale stylesheet after a design
+# change. Images are safe to cache long-term because their filenames change when
+# the content does.
 [[headers]]
   for = "/css/*"
   [headers.values]
-    Cache-Control = "public, max-age=604800, immutable"
+    Cache-Control = "no-cache"
 
 [[headers]]
   for = "/js/*"
   [headers.values]
-    Cache-Control = "public, max-age=604800, immutable"
+    Cache-Control = "no-cache"
 
 [[headers]]
   for = "/img/*"
   [headers.values]
-    Cache-Control = "public, max-age=604800, immutable"
+    Cache-Control = "public, max-age=604800"

@@ -73,13 +73,23 @@ async function createApp() {
   }
   instance.use(express.urlencoded({ extended: false, limit: '256kb' }));
 
+  // HTML and CSS change with every deploy, so they must revalidate rather than
+  // being cached for days. `immutable` was actively harmful here: returning
+  // visitors kept a stale stylesheet for a week after a design change. Images
+  // carry no such risk and stay long-lived.
   instance.use(
     express.static(path.join(__dirname, 'public'), {
-      maxAge: IS_PROD ? '7d' : 0,
+      maxAge: IS_PROD ? '1h' : 0,
       etag: true,
       lastModified: true,
       dotfiles: 'deny',
-      immutable: IS_PROD
+      setHeaders(res, filePath) {
+        if (/\.(css|js)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'no-cache');
+        } else if (/\.(jpg|jpeg|png|gif|svg|webp|ico|woff2?)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=604800');
+        }
+      }
     })
   );
 
