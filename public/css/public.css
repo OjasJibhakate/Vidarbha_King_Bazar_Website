@@ -367,6 +367,8 @@ table.chart tbody tr {
 }
 .jodinum { color: var(--red); font-weight: 700; font-size: 23px; min-width: 38px; }
 .jodinum.bk { color: #000; }
+/* Close panna not yet published (first reveal of the evening). */
+.panna.pending { color: #b08a3e; opacity: 0.75; }
 .holi { color: #666; font-weight: 700; font-size: 14px; line-height: 1.3; }
 .empty { color: #bbb; }
 

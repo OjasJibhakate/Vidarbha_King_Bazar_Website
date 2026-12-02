@@ -24,8 +24,8 @@
         <div class="mresult soon"><%= m.today.open_panel %>-<span class="hiddenjodi">??</span>-<%= m.today.close_panel %></div>
         <div class="mstatus comingsoon">● Result coming soon — jodi will be revealed shortly</div>
       <% } else if (m.todayStatus === 'open-only') { %>
-        <div class="mresult"><%= m.todayDisplay %></div>
-        <div class="mstatus">Open panel out · wait for close panel and jodi</div>
+        <div class="mresult soon"><%= m.todayDisplay %></div>
+        <div class="mstatus comingsoon">● Open panel out — close panel and 2nd jodi digit at 12 AM</div>
       <% } else if (m.latest) { %>
         <div class="mresult last"><%= m.latestDisplay %></div>
         <div class="mstatus"><%= m.latest.result_date.split('-').reverse().join('-') %> · today's result awaited</div>

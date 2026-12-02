@@ -8,15 +8,15 @@
   <div class="flowstep">
     <span class="flownum">1</span>
     <div>
-      <strong>Around 11:30 PM — enter open + close panels</strong>
-      <p>Type the 3-digit open panel and the 3-digit close panel, leave Jodi empty, and save. The site immediately shows the result as <em>coming soon</em> with the jodi hidden.</p>
+      <strong>Around 11:30 PM — enter the open panel and tick Auto jodi</strong>
+      <p>Type the 3-digit open panel, leave the close panel empty, and tick <em>Auto jodi</em>. The site immediately shows <em>149-4?-???</em> — the open panna and the first jodi digit are public, the close panna and second digit stay hidden.</p>
     </div>
   </div>
   <div class="flowstep">
     <span class="flownum">2</span>
     <div>
-      <strong>At 12 AM — enter the 2-digit jodi</strong>
-      <p>Come back to the same card, type the jodi and save. The result is revealed on the website instantly. Tick <em>Auto jodi</em> to calculate it from the panel digit sums instead of typing it.</p>
+      <strong>At 12 AM — enter the close panel and save</strong>
+      <p>Come back to the same card and type the 3-digit close panel. With <em>Auto jodi</em> still ticked the second digit is filled in automatically and the full result <em>149-44-239</em> is revealed instantly.</p>
     </div>
   </div>
 </div>
@@ -51,9 +51,18 @@
     <div class="mc-preview"><%= m.display || '---' %></div>
 
     <div class="mc-inputs">
-      <div><label>Open panel</label><input name="open_panel" maxlength="3" inputmode="numeric" placeholder="149" value="<%= m.today && !m.today.is_holiday ? m.today.open_panel : '' %>" autocomplete="off"></div>
-      <div><label>Jodi <span class="mc-opt">step 2</span></label><input name="jodi" maxlength="2" inputmode="numeric" placeholder="44" value="<%= m.today && !m.today.is_holiday ? m.today.jodi : '' %>" autocomplete="off"></div>
-      <div><label>Close panel</label><input name="close_panel" maxlength="3" inputmode="numeric" placeholder="239" value="<%= m.today && !m.today.is_holiday ? m.today.close_panel : '' %>" autocomplete="off"></div>
+      <div>
+        <label>Open panel <span class="mc-opt">step 1</span></label>
+        <input name="open_panel" maxlength="3" inputmode="numeric" placeholder="149" value="<%= m.today && !m.today.is_holiday ? m.today.open_panel : '' %>" autocomplete="off">
+      </div>
+      <div>
+        <label>Jodi <span class="mc-opt"><%= (m.today && m.today.jodi && m.today.jodi.length === 1) ? 'add 2nd digit' : 'auto' %></span></label>
+        <input name="jodi" maxlength="2" inputmode="numeric" placeholder="44" value="<%= m.today && !m.today.is_holiday ? m.today.jodi : '' %>" autocomplete="off">
+      </div>
+      <div>
+        <label>Close panel <span class="mc-opt">step 2</span></label>
+        <input name="close_panel" maxlength="3" inputmode="numeric" placeholder="239" value="<%= m.today && !m.today.is_holiday ? m.today.close_panel : '' %>" autocomplete="off">
+      </div>
     </div>
 
     <div class="mc-foot">

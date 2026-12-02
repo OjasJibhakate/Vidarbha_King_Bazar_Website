@@ -18,7 +18,7 @@
       <td>
         <% if (!d) { %><span class="empty">·</span>
         <% } else if (d.is_holiday) { %><span class="holi">*</span>
-        <% } else { %><span class="<%= d.jodiRed ? 'jodinum2' : 'jodiblack' %>"><%= d.jodi %></span>
+        <% } else { %><span class="<%= d.jodiRed ? 'jodinum2' : 'jodiblack' %>"><%= d.jodi && d.jodi.length ? d.jodi.padEnd(2, '?') : '??' %></span>
         <% } %>
       </td>
       <% }) %>

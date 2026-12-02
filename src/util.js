@@ -134,10 +134,27 @@ function isJodi(v) {
   return /^\d{2}$/.test(v || '');
 }
 
+function panelSum(panel) {
+  if (!isPanel(panel)) return null;
+  return panel.split('').reduce((a, c) => a + Number(c), 0) % 10;
+}
+
+// The jodi is revealed in two halves. The first digit is derived from the open
+// panel at opening time; the second comes from the close panel at closing time.
+function jodiFirstFromOpen(open) {
+  const s = panelSum(open);
+  return s === null ? '' : String(s);
+}
+
+function jodiSecondFromClose(close) {
+  const s = panelSum(close);
+  return s === null ? '' : String(s);
+}
+
 function jodiFromPanels(open, close) {
-  if (!isPanel(open) || !isPanel(close)) return '';
-  const ank = (p) => p.split('').reduce((a, c) => a + Number(c), 0) % 10;
-  return String(ank(open)) + String(ank(close));
+  const a = jodiFirstFromOpen(open);
+  const b = jodiSecondFromClose(close);
+  return a && b ? a + b : '';
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -146,6 +163,12 @@ function isComplete(r) {
   return !!r && !r.is_holiday && isPanel(r.open_panel) && isJodi(r.jodi) && isPanel(r.close_panel);
 }
 
+// Reveal states:
+//   open-only      open panel entered, first jodi digit may be known
+//   awaiting-jodi  both panels entered, jodi still hidden (legacy path)
+//   complete       open-jodi-close all published
+// Option A: at 11:30pm the close panel is still secret, so a row with an open
+// panel and no close panel is mid-reveal, not finished.
 function resultStatus(r) {
   if (!r) return 'none';
   if (r.is_holiday) return 'holiday';
@@ -155,15 +178,20 @@ function resultStatus(r) {
   return 'none';
 }
 
+// Renders the published numbers. Anything not yet revealed shows as "?".
+// A one-digit jodi is a mid-reveal row: the first digit is public, the second
+// is withheld until the close panel is entered.
 function fmtResult(r) {
   if (!r) return '';
   if (r.is_holiday) return 'Market Closed';
   const pad = (v, n) => (v && v.length === n ? v : '?'.repeat(n));
-  return `${pad(r.open_panel, 3)}-${pad(r.jodi, 2)}-${pad(r.close_panel, 3)}`;
+  const jodiShown = r.jodi && r.jodi.length ? r.jodi.padEnd(2, '?') : '??';
+  return `${pad(r.open_panel, 3)}-${jodiShown}-${pad(r.close_panel, 3)}`;
 }
 
 module.exports = {
   hashPassword, verifyPassword, randomToken, todayIST, longDateIST, fmtDateTimeIST, fmtShort, toIso,
   isDate, parseFlexibleDate, weekdayMon0, addDays, mondayOf, buildWeeks, slugify,
-  isPanel, isJodi, jodiFromPanels, isComplete, resultStatus, fmtResult, MONTHS
+  isPanel, isJodi, panelSum, jodiFirstFromOpen, jodiSecondFromClose, jodiFromPanels,
+  isComplete, resultStatus, fmtResult, MONTHS
 };

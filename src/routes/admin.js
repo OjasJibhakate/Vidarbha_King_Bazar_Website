@@ -32,6 +32,13 @@ async function allMarkets() {
   return db.prepare('SELECT * FROM markets ORDER BY sort_order ASC, name ASC').all();
 }
 
+// Two-stage reveal (owner's rule):
+//   At opening time the owner publishes the open panel and the FIRST jodi digit,
+//   which is the open panel's digit sum. The close panel stays secret.
+//   At closing time the owner adds the close panel and the SECOND jodi digit,
+//   which is the close panel's digit sum.
+// So the open panel is always present, the close panel may be absent, and the
+// jodi may be one digit (mid-reveal) or two digits (complete).
 async function validateResult(body) {
   const errors = [];
   const marketId = Number(body.market_id || 0);
@@ -50,16 +57,44 @@ async function validateResult(body) {
     return { errors, market, date, holiday, open: '', jodi: '', close: '' };
   }
 
-  if (!open && !jodi && !close) {
+  if (!open && !close) {
     errors.push('Enter at least the open panel (3 digits).');
   }
   if (open && !u.isPanel(open)) errors.push('Open panel must be exactly 3 digits (e.g. 128).');
-  if (!open && (jodi || close)) errors.push('Enter the open panel first.');
-  if (jodi && !u.isJodi(jodi)) errors.push('Jodi must be exactly 2 digits (e.g. 53).');
   if (close && !u.isPanel(close)) errors.push('Close panel must be exactly 3 digits (e.g. 127).');
+  if (!open && close) errors.push('Enter the open panel first.');
+  if (jodi && jodi.length > 2) errors.push('Jodi can be at most 2 digits.');
+  if (jodi && !/^\d+$/.test(jodi)) errors.push('Jodi must contain digits only.');
 
-  if (body.auto_jodi === '1' && u.isPanel(open) && u.isPanel(close)) {
-    jodi = u.jodiFromPanels(open, close);
+  // Auto-compute: first digit from the open panel, second from the close panel.
+  // Partial values are written back into the single jodi field, so a mid-reveal
+  // row simply holds one digit and the public page shows "4?".
+  const autoFirst = u.jodiFirstFromOpen(open);
+  const autoSecond = u.jodiSecondFromClose(close);
+
+  if (body.auto_jodi === '1') {
+    const first = autoFirst;
+    const second = close ? autoSecond : '';
+    jodi = first && second ? first + second : first || '';
+  } else if (jodi.length === 1) {
+    // The owner typed only the first digit; keep it as-is until the close panel
+    // is entered and the second digit is supplied.
+    jodi = jodi;
+  }
+
+  // Guard the two halves against the panels they are derived from, so a typo
+  // cannot publish a jodi that contradicts the panna.
+  if (jodi.length === 1 && jodi !== autoFirst) {
+    errors.push(`First jodi digit must be ${autoFirst}, because the open panel ${open} sums to ${autoFirst}.`);
+  }
+  if (jodi.length === 2) {
+    const want = autoFirst + (close ? autoSecond : '');
+    if (close && jodi !== want) {
+      errors.push(`Jodi must be ${want} for panels ${open} and ${close}.`);
+    }
+    if (!close && jodi[0] !== autoFirst) {
+      errors.push(`First jodi digit must be ${autoFirst}.`);
+    }
   }
 
   return { errors, market, date, holiday, open, jodi, close };
