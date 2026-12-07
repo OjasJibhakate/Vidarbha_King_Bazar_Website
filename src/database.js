@@ -15,6 +15,7 @@ const DEFAULTS = {
   welcome_text: '!! Welcome To VIDARBHA KING BAZAR !! Satta Matka Fast Result',
   welcome_image: '',
   whatsapp_url: '',
+  whatsapp_numbers: '',
   site_url: '',
   seo_keywords: 'vidarbha king bazar, satta matka, matka result, satta matka result, matka chart, panel chart, jodi chart, satta king, matka boss, kalyan matka, matka result live, satta matka live, satta bazar, matka guessing, dp boss, satta matka fast result, matka result today, satta matka guessing, matka chart record',
   disclaimer_text: 'Visiting this site and browsing it is strictly recommended at your own risk. Every information available here is only according to informational purpose and based on astrology and number calculations. We are not associated or affiliated with any illegal Matka business. We make sure we follow all rules and regulations of the regions where you are accessing the website. There are also chances that the website may be banned in your area and after that if you are using it, you are solely dependable and responsible for any damage, loss or legal action taken. If you are the one who does not like our disclaimer it is advised that you leave our website immediately. Copying of any information/contents posted on the website is strictly prohibited and against the law.',

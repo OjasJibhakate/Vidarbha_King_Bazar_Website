@@ -49,7 +49,12 @@ header.brand {
   align-items: center;
   justify-content: center;
   gap: clamp(8px, 2vw, 18px);
+  margin: 0;
 }
+
+/* The site name is an <h1> on the home page and a plain div elsewhere, so the
+   heading carries no browser default margin or font overrides. */
+h1.logowrap { font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; }
 
 .deco {
   color: #efc65c;
@@ -395,6 +400,10 @@ tr.chart-title th {
   border-color: #0b2247;
 }
 
+/* The chart heading is an <h1> so each chart page carries a single, matching
+   top-level heading. The cell keeps the styling. */
+.charttitle { margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }
+
 thead tr.days th,
 tr.days th {
   background: var(--yellow);
@@ -447,6 +456,62 @@ table.chart tbody tr {
 .jodi-table .holi { font-size: 17px; }
 
 .switchlinks { text-align: center; margin: 12px 0 2px; font-size: 13px; font-weight: 700; }
+
+/* Live result strip under each chart. Mirrors the home page rules: the numbers
+   stay dark and only the status line turns amber while a session is in progress. */
+.livestrip {
+  margin: 14px auto 0;
+  max-width: 460px;
+  text-align: center;
+  background: #fff6d8;
+  border: 2px solid #ffe27a;
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 0 0 3px rgba(255, 212, 0, 0.22);
+}
+.lsmarket {
+  font-size: 15px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #1d1dc4;
+}
+.lstime {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1d1dc4;
+  letter-spacing: 0.2px;
+  margin-top: 1px;
+}
+.lsresult {
+  font-size: clamp(24px, 4.4vw, 32px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.5px;
+  color: var(--result);
+  margin: 2px 0 2px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.lsnote { font-size: 12px; font-weight: 700; color: #6b4a1f; letter-spacing: 0.2px; }
+.livestrip.ongoing .lsnote { color: #b45309; animation: pulseline 1.8s ease-in-out infinite; }
+.lsnote.muted { color: #7a6a4f; font-weight: 600; }
+.lsrefresh {
+  display: inline-block;
+  margin-top: 9px;
+  background: #4b2bbd;
+  color: #fff;
+  border-radius: 6px;
+  padding: 7px 18px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-decoration: none;
+}
+.lsrefresh:hover { background: #3a1f9c; }
+
+.walist { display: flex; flex-wrap: wrap; gap: 8px; }
+.walist .legalbtn { margin: 0; }
 
 .chartnote {
   margin: 14px 0 0;

@@ -6,11 +6,19 @@
 <body>
 <div class="frame">
   <header class="brand">
+    <% if (currentPath === '/') { %>
+    <h1 class="logowrap">
+      <span class="deco" aria-hidden="true">◆</span>
+      <a class="logo" href="/"><%= site.site_name %></a>
+      <span class="deco" aria-hidden="true">◆</span>
+    </h1>
+    <% } else { %>
     <div class="logowrap">
       <span class="deco" aria-hidden="true">◆</span>
       <a class="logo" href="/"><%= site.site_name %></a>
       <span class="deco" aria-hidden="true">◆</span>
     </div>
+    <% } %>
     <% if (site.tagline) { %><div class="tagline"><%= site.tagline %></div><% } %>
   </header>
   <main class="wrap">

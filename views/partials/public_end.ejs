@@ -23,7 +23,9 @@
 <div class="floaters">
   <% if (currentPath !== '/') { %><a class="floatbtn home" href="/">HOME</a><% } %>
   <a class="floatbtn purple" href="<%= currentPath %>">REFRESH</a>
-  <% if (site.whatsapp_url) { %><a class="floatbtn green" href="<%= site.whatsapp_url %>" target="_blank" rel="noopener">WhatsApp</a><% } %>
+  <% (whatsappTargets || []).slice(0, 2).forEach(function(t){ %>
+  <a class="floatbtn green" href="<%= t.href %>" target="_blank" rel="noopener"><%= t.kind === 'number' ? 'WhatsApp' : 'Channel' %></a>
+  <% }) %>
 </div>
 </body>
 </html>

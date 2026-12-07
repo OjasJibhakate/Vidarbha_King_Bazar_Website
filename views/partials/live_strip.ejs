@@ -1,0 +1,15 @@
+<% if (liveStrip && liveStrip.display) { %>
+<div class="livestrip <%= liveStrip.isLive ? 'ongoing' : '' %>">
+  <div class="lsmarket"><%= market.name %></div>
+  <% if (market.open_time || market.close_time) { %>
+  <div class="lstime">(<%= market.open_time %> – <%= market.close_time %>)</div>
+  <% } %>
+  <div class="lsresult"><%= liveStrip.display %></div>
+  <% if (liveStrip.isLive) { %>
+  <div class="lsnote">● <%= liveStrip.note %></div>
+  <% } else { %>
+  <div class="lsnote muted"><%= liveStrip.note %></div>
+  <% } %>
+  <a class="lsrefresh" href="<%= liveStrip.refreshPath %>">Refresh Results</a>
+</div>
+<% } %>

@@ -6,6 +6,7 @@ const compression = require('compression');
 const { initDb, getDb, getEngine } = require('./src/database');
 const { attachAuth } = require('./src/auth');
 const { getSettings, invalidateSettings } = require('./src/settings-store');
+const whatsapp = require('./src/whatsapp');
 
 let app = null;
 let appPromise = null;
@@ -116,6 +117,7 @@ async function createApp() {
       res.locals.site = await getSettings(db);
       res.locals.currentPath = req.originalUrl;
       res.locals.currentYear = new Date().getFullYear();
+      res.locals.whatsappTargets = whatsapp.whatsappTargets(res.locals.site);
       next();
     } catch (err) {
       next(err);

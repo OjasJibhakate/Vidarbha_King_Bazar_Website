@@ -103,6 +103,31 @@ function faqSchema(items) {
   };
 }
 
+// Announces the published results themselves, which is what a search engine
+// needs in order to surface the actual numbers in a rich result.
+function itemListSchema(ctx, items) {
+  return {
+    '@type': 'ItemList',
+    '@id': ctx.canonical + '#results',
+    name: `${ctx.siteName} published results`,
+    description: 'The most recent published results, newest first.',
+    numberOfItems: items.length,
+    itemListOrder: 'https://schema.org/ItemListOrderDescending',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: {
+        '@type': 'CreativeWork',
+        name: item.name,
+        description: item.description,
+        datePublished: item.date,
+        ...(item.url ? { url: item.url } : {})
+      }
+    }))
+  };
+}
+
 function graph(nodes) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes.filter(Boolean) }, null, 2)
     .replace(/</g, '\\u003c');
@@ -117,5 +142,6 @@ module.exports = {
   breadcrumbSchema,
   datasetSchema,
   faqSchema,
+  itemListSchema,
   graph
 };

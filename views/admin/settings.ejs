@@ -18,6 +18,11 @@
     <div><label for="tagline">Top banner tagline</label><input id="tagline" type="text" name="tagline" value="<%= site.tagline %>" maxlength="120"></div>
     <div><label for="whatsapp_url">WhatsApp / channel link (optional)</label><input id="whatsapp_url" type="text" name="whatsapp_url" value="<%= site.whatsapp_url %>" maxlength="200" placeholder="https://whatsapp.com/channel/..."></div>
     <div>
+      <label for="whatsapp_numbers">WhatsApp numbers (optional — one per line)</label>
+      <textarea id="whatsapp_numbers" name="whatsapp_numbers" maxlength="500" rows="3" placeholder="9876543210&#10;919876543211"><%= site.whatsapp_numbers || '' %></textarea>
+      <p class="muted small">Type the number as the client gave it (10 digits is fine) and it becomes a direct WhatsApp chat link. Add as many as needed, one per line. Links added above appear as well — numbers first.</p>
+    </div>
+    <div>
       <label for="seo_keywords">Keywords box (home page bottom — comma separated, helps Google find the site)</label>
       <textarea id="seo_keywords" name="seo_keywords" maxlength="2000" rows="4"><%= site.seo_keywords %></textarea>
     </div>

@@ -3,11 +3,15 @@
 <p>Have a question about a result, a missing date, or the charts? We are happy to help.</p>
 
 <h2>WhatsApp</h2>
-<% if (site.whatsapp_url) { %>
-<p>The fastest way to reach us is our WhatsApp channel:</p>
-<p><a class="legalbtn" href="<%= site.whatsapp_url %>" target="_blank" rel="noopener">Open WhatsApp Channel</a></p>
+<% if ((whatsappTargets || []).length) { %>
+<p>The fastest way to reach us is on WhatsApp. Tap a number to open a chat:</p>
+<p class="walist">
+  <% whatsappTargets.forEach(function(t){ %>
+  <a class="legalbtn" href="<%= t.href %>" target="_blank" rel="noopener"><%= t.kind === 'number' ? t.label : 'Open WhatsApp Channel' %></a>
+  <% }) %>
+</p>
 <% } else { %>
-<p>Our WhatsApp channel link will be published here soon. Please check back shortly.</p>
+<p>Our WhatsApp contact will be published here soon. Please check back shortly.</p>
 <% } %>
 
 <h2>Report a wrong result</h2>

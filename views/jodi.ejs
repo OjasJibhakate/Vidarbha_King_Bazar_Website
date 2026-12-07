@@ -5,7 +5,7 @@
 <div class="tablewrap" id="charttop">
 <table class="chart jodi-table">
   <thead>
-    <tr class="chart-title"><th colspan="6"><%= market.name %> Jodi Chart</th></tr>
+    <tr class="chart-title"><th colspan="6"><h1 class="charttitle"><%= market.name %> Jodi Chart</h1></th></tr>
     <tr class="days"><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>
   </thead>
   <tbody>
@@ -28,6 +28,7 @@
 </table>
 </div>
 <div class="switchlinks"><a href="/panel/<%= market.slug %>">View <%= market.name %> Panel Chart →</a></div>
+<%- include('partials/live_strip') %>
 <div class="chartnote">
   <h2><%= market.name %> jodi chart record</h2>
   <p>This page lists the complete <strong><%= market.name %> jodi chart</strong> — the two-digit jodi for every recorded day, arranged in weekly rows running Monday to Saturday. The record starts at <%= fmtShort(range.first_date || '') %> and the latest week appears at the bottom of the table. <%= range.total %> daily results are recorded, and a holiday is marked <span class="mono">*</span>.</p>

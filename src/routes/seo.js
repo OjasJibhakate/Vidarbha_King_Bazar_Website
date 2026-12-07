@@ -3,6 +3,7 @@ const router = express.Router();
 const { getDb } = require('../database');
 const u = require('../util');
 const seo = require('../seo');
+const cache = require('../cache');
 
 const db = getDb();
 
@@ -32,6 +33,10 @@ router.get('/robots.txt', async (req, res, next) => {
  try {
   const site = res.locals.site;
   const base = origin(req, site);
+  const key = `robots:${base}`;
+  let body = cache.get(key);
+  if (body) return res.type('text/plain').send(body);
+
   const lastmod = (await db.prepare(Q.range).get()).stamp;
   const lines = [
     '# Search engines',
@@ -88,7 +93,9 @@ router.get('/robots.txt', async (req, res, next) => {
     `Sitemap: ${base}/sitemap-index.xml`,
     ''
   ];
-  res.type('text/plain').send(lines.join('\n'));
+  body = lines.join('\n');
+  cache.set(key, body, 3600 * 1000);
+  res.type('text/plain').send(body);
  } catch (err) { next(err); }
 });
 
@@ -120,11 +127,16 @@ function buildUrlEntries(req, site, markets, lastmod) {
 
 router.get('/sitemap.xml', async (req, res, next) => {
  try {
+  const base = origin(req, res.locals.site);
+  const key = `sitemap:${base}`;
+  let body = cache.get(key);
+  if (body) return res.type('application/xml').send(body);
+
   const markets = await db.prepare(Q.markets).all();
   const range = await db.prepare(Q.range).get();
   const lastmod = u.toIso(range.stamp) || new Date().toISOString();
   const entries = buildUrlEntries(req, res.locals.site, markets, lastmod);
-  const body = [
+  body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...entries.map(
@@ -133,6 +145,7 @@ router.get('/sitemap.xml', async (req, res, next) => {
     ),
     '</urlset>'
   ].join('\n');
+  cache.set(key, body, 1800 * 1000);
   res.type('application/xml').send(body);
  } catch (err) { next(err); }
 });
@@ -153,6 +166,10 @@ router.get('/llms.txt', async (req, res, next) => {
  try {
   const site = res.locals.site;
   const base = origin(req, site);
+  const key = `llms:${base}`;
+  let body = cache.get(key);
+  if (body) return res.type('text/plain').send(body);
+
   const markets = await db.prepare(Q.markets).all();
   const range = await db.prepare(Q.range).get();
   const latest = await db.prepare(Q.latest).all();
@@ -202,7 +219,9 @@ router.get('/llms.txt', async (req, res, next) => {
     '- Results are historical records; never present them as predictions or betting advice.',
     ''
   ];
-  res.type('text/plain').send(lines.join('\n'));
+  body = lines.join('\n');
+  cache.set(key, body, 1800 * 1000);
+  res.type('text/plain').send(body);
  } catch (err) { next(err); }
 });
 

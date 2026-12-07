@@ -3,8 +3,19 @@ const router = express.Router();
 const { getDb } = require('../database');
 const u = require('../util');
 const auth = require('../auth');
+const cache = require('../cache');
 
 const db = getDb();
+
+// Any successful admin write can change what the public pages show, so the
+// rendered-data cache is dropped once per request rather than at every call site.
+router.use((req, res, next) => {
+  if (req.method !== 'POST') return next();
+  res.on('finish', () => {
+    if (res.statusCode < 400) cache.clear();
+  });
+  next();
+});
 
 const COMMON_PASSWORDS = new Set([
   'password', 'password1', 'password123', '12345678', '123456789', '1234567890',
@@ -558,6 +569,7 @@ router.post('/settings', async (req, res, next) => {
   let welcomeImage = String(req.body.welcome_image || '').trim();
   const siteUrl = String(req.body.site_url || '').trim().replace(/\/+$/, '').slice(0, 120);
   const whatsapp = String(req.body.whatsapp_url || '').trim();
+  const whatsappNumbersRaw = String(req.body.whatsapp_numbers || '').trim();
   const errors = [];
   if (!siteName) errors.push('Site name is required.');
   if (siteUrl && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(siteUrl)) {
@@ -566,6 +578,18 @@ router.post('/settings', async (req, res, next) => {
   if (siteName.length > 40) errors.push('Site name is too long (max 40 characters).');
   if (tagline.length > 120) errors.push('Tagline is too long (max 120 characters).');
   if (whatsapp && !/^https?:\/\/\S+$/i.test(whatsapp)) errors.push('WhatsApp link must start with http:// or https://');
+
+  // Validate every number the owner typed; keep the accepted ones on one line
+  // each so the stored value stays easy to read.
+  const wa = require('../whatsapp');
+  const waEntries = wa.parseWhatsappEntries(whatsappNumbersRaw);
+  const waRejected = whatsappNumbersRaw
+    .split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean)
+    .filter((entry) => !waEntries.some((e) => e.raw === entry));
+  if (waRejected.length) {
+    errors.push(`These WhatsApp numbers look wrong (need 10-15 digits): ${waRejected.join(', ')}`);
+  }
+  const whatsappNumbers = waEntries.filter((e) => e.kind === 'number').map((e) => e.raw).join('\n');
   if (req.body.remove_welcome_image) welcomeImage = '';
   if (
     welcomeImage &&
@@ -589,7 +613,8 @@ router.post('/settings', async (req, res, next) => {
     [seoKeywords, 'seo_keywords'],
     [disclaimerText, 'disclaimer_text'],
     [siteUrl, 'site_url'],
-    [whatsapp, 'whatsapp_url']
+    [whatsapp, 'whatsapp_url'],
+    [whatsappNumbers, 'whatsapp_numbers']
   ];
   for (const [value, key] of updates) {
     await db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(value, key);
