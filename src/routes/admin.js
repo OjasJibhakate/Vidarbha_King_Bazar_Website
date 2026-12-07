@@ -9,10 +9,16 @@ const db = getDb();
 
 // Any successful admin write can change what the public pages show, so the
 // rendered-data cache is dropped once per request rather than at every call site.
+// A result change also pings IndexNow so Bing recrawls the charts promptly.
+const indexnowNotify = require('../indexnow-notify');
+const RESULT_PATHS = /^\/results/;
+
 router.use((req, res, next) => {
   if (req.method !== 'POST') return next();
   res.on('finish', () => {
-    if (res.statusCode < 400) cache.clear();
+    if (res.statusCode >= 400) return;
+    cache.clear();
+    if (RESULT_PATHS.test(req.path)) indexnowNotify.schedule(db);
   });
   next();
 });

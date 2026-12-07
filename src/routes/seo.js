@@ -4,6 +4,7 @@ const { getDb } = require('../database');
 const u = require('../util');
 const seo = require('../seo');
 const cache = require('../cache');
+const indexnow = require('../indexnow');
 
 const db = getDb();
 
@@ -160,6 +161,12 @@ router.get('/sitemap-index.xml', (req, res) => {
     '</sitemapindex>'
   ].join('\n');
   res.type('application/xml').send(body);
+});
+
+// IndexNow key file. Bing (and Yandex, Seznam, Naver) fetch this to confirm that
+// whoever submits URLs for this domain actually controls it.
+router.get(indexnow.keyFilePath(), (req, res) => {
+  res.type('text/plain').send(indexnow.keyFileBody());
 });
 
 router.get('/llms.txt', async (req, res, next) => {
