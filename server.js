@@ -102,6 +102,11 @@ async function createApp() {
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+    // Belt and braces: the admin area carries a noindex meta tag, but a crawler
+    // that only reads headers would still index the login page without this.
+    if (req.path.startsWith('/admin')) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
     res.setHeader(
       'Content-Security-Policy',
       "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"

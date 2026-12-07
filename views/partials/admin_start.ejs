@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%# The admin panel must never appear in search results. The header set in
+      server.js backs this up for crawlers that ignore the meta tag. %>
+  <meta name="robots" content="noindex,nofollow,noarchive">
   <title><%= title %> · Admin · <%= site.site_name %></title>
   <link rel="stylesheet" href="/css/admin.css">
 </head>
